@@ -823,6 +823,40 @@ function useGifKeyChange<T>(change: (api: ApiClient, input: T) => Promise<GifKey
 export const useSaveGifKey = () => useGifKeyChange((api, apiKey: string) => api.system.saveGifKey(apiKey), true);
 export const useRemoveGifKey = () => useGifKeyChange<void>((api) => api.system.removeGifKey());
 
+/** MAX's certificate (ADR 0281): `null` for everyone but the installation's owner on a self-hosted server. */
+export const useMaxRootCa = () => {
+  const api = useApi();
+  return useQuery({ queryKey: keys.maxRootCa, queryFn: () => api.system.maxRootCa() });
+};
+
+export const useSaveMaxRootCa = () => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (pem: string) => api.system.saveMaxRootCa(pem),
+    onSuccess: (ca) => qc.setQueryData(keys.maxRootCa, ca),
+  });
+};
+
+/** Fetching the regulator's certificate: the server checks it with MAX's own host before it is kept. */
+export const useDownloadMaxRootCa = () => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.system.downloadMaxRootCa(),
+    onSuccess: (ca) => qc.setQueryData(keys.maxRootCa, ca),
+  });
+};
+
+export const useRemoveMaxRootCa = () => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.system.removeMaxRootCa(),
+    onSuccess: (ca) => qc.setQueryData(keys.maxRootCa, ca),
+  });
+};
+
 /** The installation's speech engine (ADR 0100): `null` for everyone but its owner on a self-hosted server. */
 export const useSpeechKey = () => {
   const api = useApi();
@@ -3912,6 +3946,28 @@ export function useConnectWithKey(orgId: string) {
         qc.invalidateQueries({ queryKey: keys.access(orgId) }),
         qc.invalidateQueries({ queryKey: keys.githubRepos(orgId) }),
       ]),
+  });
+}
+
+/** Asks a native connector again for its account's details (MAX: the bot's name and avatar) and keeps them on screen. */
+export function useRefreshConnectionAccount(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (connectionId: string) => api.connectors.refreshAccount(orgId, connectionId),
+    onSuccess: (c) => {
+      const patch = {
+        accountLabel: c.accountLabel,
+        accountName: c.accountName ?? null,
+        accountId: c.accountId ?? null,
+        accountAvatarUrl: c.accountAvatarUrl ?? null,
+      };
+      qc.setQueriesData<Connection[]>(
+        { queryKey: keys.connections(orgId) },
+        (list) => list && patchIn<Connection>(c.id, patch)(list),
+      );
+    },
+    meta: { silent: true },
   });
 }
 

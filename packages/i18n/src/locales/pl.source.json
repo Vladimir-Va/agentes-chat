@@ -22106,6 +22106,24 @@
   "scopes.telegram_messages_write.description": {
     "value": "Send, edit and pin messages and files as the bot. Deleting messages, banning people and invite links ask for approval."
   },
+  "scopes.max_messages_read.label": {
+    "value": "Read messages"
+  },
+  "scopes.max_messages_read.description": {
+    "value": "List the bot's chats and read what people wrote to it, its comments and its members."
+  },
+  "scopes.max_messages_write.label": {
+    "value": "Send messages"
+  },
+  "scopes.max_messages_write.description": {
+    "value": "Send, edit and pin messages, files and buttons as the bot, and answer a button someone pressed. Deleting messages asks for approval."
+  },
+  "scopes.max_chats_admin.label": {
+    "value": "Manage chats"
+  },
+  "scopes.max_chats_admin.description": {
+    "value": "Remove and block people, change a chat's title and description, replace its admins and leave a chat. Every one of these asks for approval."
+  },
   "scopes.x_posts_read.label": {
     "value": "Read posts"
   },
@@ -24281,6 +24299,9 @@
   },
   "routines.event.telegram.message": {
     "value": "Message to the Telegram bot"
+  },
+  "routines.event.max.message": {
+    "value": "Message to the MAX bot"
   },
   "routines.when.event": {
     "value": "When: {{event}}"
@@ -36665,6 +36686,39 @@
   "connectors.detail.replaceText": {
     "value": "Replaces the current sign-in. Who uses it stays the same."
   },
+  "connectors.max.connectTeam": {
+    "value": "Connect team bot"
+  },
+  "connectors.max.reconnectTeam": {
+    "value": "Reconnect team bot"
+  },
+  "connectors.max.addPersonal": {
+    "value": "Add personal bot"
+  },
+  "connectors.max.connectPersonal": {
+    "value": "Connect personal bot"
+  },
+  "connectors.max.reconnectPersonal": {
+    "value": "Reconnect personal bot"
+  },
+  "connectors.max.teamBot": {
+    "value": "Team bot"
+  },
+  "connectors.max.personalBot": {
+    "value": "Personal bot"
+  },
+  "connectors.max.botId": {
+    "value": "Bot ID: {{id}}"
+  },
+  "connectors.max.infoTitle": {
+    "value": "How the MAX bot works"
+  },
+  "connectors.max.infoText": {
+    "value": "A bot token from MAX Business lets agents read its chats, groups and channels and send messages as the bot. Add the bot to a group to read it and make it a channel admin to post. MAX's API needs the Russian Ministry of Digital Development certificate on this server."
+  },
+  "connectors.max.certNote": {
+    "value": "MAX's API needs the Russian Ministry of Digital Development certificate on this server. It can be added in the MAX card."
+  },
   "connectors.can.github.1": {
     "value": "Read code, issues and pull requests"
   },
@@ -37246,6 +37300,18 @@
   },
   "connectors.can.telegram.ask": {
     "value": "Deleting, banning and invite links always ask for your approval"
+  },
+  "connectors.can.max.1": {
+    "value": "Read what people write to the bot"
+  },
+  "connectors.can.max.2": {
+    "value": "Send messages, files and buttons as the bot"
+  },
+  "connectors.can.max.3": {
+    "value": "Manage chats: people, titles, admins"
+  },
+  "connectors.can.max.ask": {
+    "value": "Deleting, removing people and admins always ask for your approval"
   },
   "connectors.can.x.1": {
     "value": "Read the account's posts and mentions"
@@ -37831,6 +37897,9 @@
   },
   "connectors.descriptions.telegram": {
     "value": "A Telegram bot of yours: its chats, groups and channels."
+  },
+  "connectors.descriptions.max": {
+    "value": "A MAX bot of yours: its chats, groups and channels."
   },
   "connectors.descriptions.x": {
     "value": "Posts on your X account: write, read mentions and search."
@@ -40487,6 +40556,45 @@
   "toolNames.label.list_chats": {
     "value": "List chats"
   },
+  "toolNames.label.list_members": {
+    "value": "List people in a chat"
+  },
+  "toolNames.label.list_admins": {
+    "value": "List a chat's admins"
+  },
+  "toolNames.label.get_my_membership": {
+    "value": "See the bot's role in a chat"
+  },
+  "toolNames.label.get_pinned_message": {
+    "value": "See a chat's pinned message"
+  },
+  "toolNames.label.read_comments": {
+    "value": "Read comments"
+  },
+  "toolNames.label.send_comment": {
+    "value": "Comment"
+  },
+  "toolNames.label.edit_comment": {
+    "value": "Edit a comment"
+  },
+  "toolNames.label.answer_callback": {
+    "value": "Answer a button"
+  },
+  "toolNames.label.remove_member": {
+    "value": "Remove someone from a chat"
+  },
+  "toolNames.label.set_admins": {
+    "value": "Set a chat's admins"
+  },
+  "toolNames.label.revoke_admin": {
+    "value": "Remove a chat admin"
+  },
+  "toolNames.label.set_chat_info": {
+    "value": "Change a chat's info"
+  },
+  "toolNames.label.leave_chat": {
+    "value": "Leave a chat"
+  },
   "toolNames.label.read_messages": {
     "value": "Read messages"
   },
@@ -41440,6 +41548,54 @@
   },
   "connectFlow.telegram.steps": {
     "value": "In Telegram, open @BotFather, send /newbot, pick a name and a username that ends in “bot”, then paste the token it gives you here. To read a group, add the bot to it. To post in a channel, make it an admin there."
+  },
+  "connectFlow.max.token": {
+    "value": "Bot token"
+  },
+  "connectFlow.max.steps": {
+    "value": "Open business.max.ru, go to Chats bots, create a bot and open its settings (⋮), then paste its token here. To read a group, add the bot to it. To post in a channel, make it an admin there. Whoever runs this server may first need to add the Russian Ministry of Digital Development certificate (inside the MAX connector)."
+  },
+  "connectFlow.max.caTitle": {
+    "value": "Russian Ministry of Digital Development certificate"
+  },
+  "connectFlow.max.caText": {
+    "value": "MAX's API is signed by the Russian Trusted Root CA, which no server trusts by default. Paste the certificate (the .pem from gu-st.ru) or point `MAX_ROOT_CA_PATH` at it. Never turn off certificate checks instead."
+  },
+  "connectFlow.max.caHint": {
+    "value": "The certificate's name, as it is read"
+  },
+  "connectFlow.max.caInvalid": {
+    "value": "That file is no PEM certificate."
+  },
+  "connectFlow.max.caEnv": {
+    "value": "The Russian Ministry of Digital Development certificate is set in this server's settings (MAX_ROOT_CA_PATH)."
+  },
+  "connectFlow.max.caPick": {
+    "value": "Choose the file"
+  },
+  "connectFlow.max.caPaste": {
+    "value": "Or paste it"
+  },
+  "connectFlow.max.caDrop": {
+    "value": "Or drop the file here"
+  },
+  "connectFlow.max.caFetch": {
+    "value": "Download and set up"
+  },
+  "connectFlow.max.caRefresh": {
+    "value": "Download it again"
+  },
+  "connectFlow.max.caDownloadFailed": {
+    "value": "The regulator's address didn't answer with a certificate. Choose the file or paste it instead."
+  },
+  "connectFlow.max.caHandshakeFailed": {
+    "value": "That certificate doesn't open a connection to MAX, so nothing was changed. Choose the file or paste it instead."
+  },
+  "connectFlow.max.caTooLarge": {
+    "value": "That file is over 64 KB: the certificate is a few kilobytes."
+  },
+  "connectFlow.max.caUnreadable": {
+    "value": "Couldn't read that file."
   },
   "connectFlow.x.consent": {
     "value": "Agents you give X post on this account by themselves. Deleting a post asks first, and each agent's page narrows what it may do. An X account works in one workspace at a time."

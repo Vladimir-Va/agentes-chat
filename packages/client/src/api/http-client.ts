@@ -202,6 +202,7 @@ import type {
   MailAccount,
   MailFolder,
   MailProviders,
+  MaxRootCa,
   Me,
   Member,
   Memory,
@@ -726,6 +727,10 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       gifKey: () => nullOn(404, () => request<GifKey>("/api/app/gif-key")),
       saveGifKey: (apiKey) => request<GifKey>("/api/app/gif-key", { method: "PUT", json: { apiKey } }),
       removeGifKey: () => request<GifKey>("/api/app/gif-key", { method: "DELETE" }),
+      maxRootCa: () => nullOn(404, () => request<MaxRootCa>("/api/app/max-root-ca")),
+      downloadMaxRootCa: () => request<MaxRootCa>("/api/app/max-root-ca/download", { method: "POST" }),
+      saveMaxRootCa: (pem) => request<MaxRootCa>("/api/app/max-root-ca", { method: "PUT", json: { pem } }),
+      removeMaxRootCa: () => request<MaxRootCa>("/api/app/max-root-ca", { method: "DELETE" }),
       speechKey: () => nullOn(404, () => request<SpeechKey>("/api/app/speech-key")),
       saveSpeechKey: (input) => request<SpeechKey>("/api/app/speech-key", { method: "PUT", json: input }),
       removeSpeechKey: () => request<SpeechKey>("/api/app/speech-key", { method: "DELETE" }),
@@ -1471,6 +1476,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<Connection>(`${org(orgId)}/connectors/${enc(connectionId)}`, {
           method: "PATCH",
           json: { personal: false },
+        }),
+      refreshAccount: (orgId, connectionId) =>
+        request<Connection>(`${org(orgId)}/connectors/${enc(connectionId)}/refresh-account`, {
+          method: "POST",
+          json: {},
         }),
       disconnect: (orgId, connectionId) =>
         request<void>(`${org(orgId)}/connectors/${enc(connectionId)}`, { method: "DELETE" }),

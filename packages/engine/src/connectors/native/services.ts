@@ -1,4 +1,5 @@
 import { clarity } from "./clarity";
+import { max } from "./max";
 import { metaAds } from "./meta-ads";
 import { telegram } from "./telegram";
 import { threads } from "./threads";
@@ -14,4 +15,5 @@ export const NATIVE_SERVICES: Record<string, NativeService> = {
   "meta-ads": metaAds,
   tiktok,
   clarity,
+  max,
 };

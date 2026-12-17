@@ -272,6 +272,7 @@ import type {
   MailFolder,
   MailImapInput,
   MailProviders,
+  MaxRootCa,
   Me,
   Member,
   Memory,
@@ -508,6 +509,16 @@ export interface ApiClient {
     /** Checked with GIPHY first: `gif_key_invalid` (422) when it refuses, `gif_key_env` (409) with an env key. */
     saveGifKey(apiKey: string): Promise<GifKey>;
     removeGifKey(): Promise<GifKey>;
+    /** MAX's certificate (ADR 0281): `null` unless I am the installation's owner on a self-hosted server. */
+    maxRootCa(): Promise<MaxRootCa | null>;
+    /**
+     * The regulator's certificate, fetched and checked by the server and proved with a handshake to MAX before it is
+     * kept: `max_ca_download_failed`, `max_ca_handshake_failed` or `max_ca_env` (409) when it can't be.
+     */
+    downloadMaxRootCa(): Promise<MaxRootCa>;
+    /** Checked before it is kept: `max_ca_invalid` (422) when the file is no PEM certificate, `max_ca_env` (409) with `MAX_ROOT_CA_PATH`. */
+    saveMaxRootCa(pem: string): Promise<MaxRootCa>;
+    removeMaxRootCa(): Promise<MaxRootCa>;
     /** The speech engine (ADR 0100): `null` unless I am the installation's owner on a self-hosted server. */
     speechKey(): Promise<SpeechKey | null>;
     /** Tried with the provider first: `speech_key_invalid` (422) when it refuses. */
@@ -1446,6 +1457,8 @@ export interface ApiClient {
     rename(orgId: string, connectionId: string, label: string): Promise<Connection>;
     /** Moves the person's own connection to the team (they must manage connectors). 409: the team already has it. */
     moveToTeam(orgId: string, connectionId: string): Promise<Connection>;
+    /** Asks a native connector again for its account's details (MAX: the bot's name and avatar); the stored ones stay when it doesn't answer. */
+    refreshAccount(orgId: string, connectionId: string): Promise<Connection>;
     /**
      * "Tirar de um agente": every grant the agent has on the connection goes (its person, who manages connectors or
      * agents, or the agent's owner). Any kind of connection, a mailbox aside.

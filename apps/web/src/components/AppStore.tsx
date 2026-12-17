@@ -11,7 +11,7 @@ import {
   usePluginCatalog,
   usePlugins,
 } from "@agenteschat/client";
-import { connectedIds, connectedItems, personalAllowed } from "@agenteschat/client/lib/connected";
+import { connectedIds, connectedItems, fromConnection, personalAllowed } from "@agenteschat/client/lib/connected";
 import { connectChoices } from "@agenteschat/client/lib/connector-use";
 import { choiceOf } from "@agenteschat/client/lib/mail";
 import { ownerScopeOf } from "@agenteschat/client/lib/owner-split";
@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import { type AppStoreRequest, appStoreReturn } from "@/components/app-store-context";
 import { ConnectFlow, type FlowState, useConnectorReturn } from "@/components/ConnectFlow";
 import {
+  type CatalogChoice,
   type CatalogEntry,
   matchEntries,
   ServiceDialog,
@@ -178,6 +179,41 @@ export function AppStore({ request, onClose }: { request: AppStoreRequest; onClo
   const pick = (e: CatalogEntry) => setApp(e.key);
   const tabs: StoreTab[] = ["featured", ...categories];
   const listed = entries.filter((e) => e.category === tab);
+  // MAX's ways in: the team's bot and the person's own are separate connections, so an admin chooses which one
+  // this is (reconnect when it exists, connect when it doesn't), and anyone else only has their own bot.
+  const maxChoices = (e: CatalogEntry): CatalogChoice[] | null => {
+    if (e.key !== "max") return null;
+    const def = defs.find((d) => d.id === "max");
+    if (!def) return null;
+    const live = (connections.data ?? []).filter((c) => !c.revokedAt && c.connector === "max");
+    const team = live.find((c) => !c.ownerUserId);
+    const mine = live.find((c) => c.ownerUserId === me.user.id);
+    const reconnect = (c: NonNullable<typeof team>) =>
+      setFlow({ step: 0, def, mode: "reconnect", item: fromConnection(c, defs) });
+    const startNew = (personal: boolean) => setFlow({ step: 0, def, personal });
+    const list: CatalogChoice[] = [];
+    if (admin) {
+      list.push({
+        key: "team",
+        label: t(team ? "connectors.max.reconnectTeam" : "connectors.max.connectTeam"),
+        primary: true,
+        run: () => (team ? reconnect(team) : startNew(false)),
+      });
+    }
+    list.push({
+      key: "personal",
+      label: t(
+        mine
+          ? "connectors.max.reconnectPersonal"
+          : admin && team
+            ? "connectors.max.connectPersonal"
+            : "connectors.max.addPersonal",
+      ),
+      primary: !admin,
+      run: () => (mine ? reconnect(mine) : startNew(true)),
+    });
+    return list;
+  };
 
   return (
     <>
@@ -255,6 +291,7 @@ export function AppStore({ request, onClose }: { request: AppStoreRequest; onClo
         open={entry !== null}
         onClose={() => setApp(null)}
         onOpenKey={(key) => setApp(key)}
+        choicesFor={maxChoices}
       />
       <ConnectFlow flow={flow} onChange={setFlow} onClose={() => setFlow(null)} returnTo={appStoreReturn(pathname)} />
       <MailConnectFlow flow={mailFlow} onChange={setMailFlow} onClose={() => setMailFlow(null)} />

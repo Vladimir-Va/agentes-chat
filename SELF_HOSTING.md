@@ -894,6 +894,8 @@ internet instead, and need it public:
   accounts that expired.
 - A Telegram bot's messages arrive at `/api/webhooks/telegram/…` when the internet reaches the instance; otherwise the
   server asks Telegram for them every 30 seconds, which works on a private network too.
+- A MAX bot's messages arrive at `/api/webhooks/max/…` the same way, but MAX takes a webhook only on https and port 443;
+  anywhere else the server asks MAX for them every 30 seconds.
 - Threads' pictures and videos: Meta fetches them from a link of this server (`/api/connector-media/…`, good for an
   hour). On a private network Threads posts text only. Meta's deauthorize and data deletion callbacks
   (`/api/webhooks/meta/…`) need it too.
@@ -1099,7 +1101,10 @@ Postgres. Choose before the first upload: a file stays in the store it was writt
 organization can also keep its files in a bucket of its own (**Settings → Storage**).
 
 **Social and ads connectors of our own (optional).** Telegram needs nothing from you: each workspace makes a bot with
-@BotFather and pastes its token in **Add connector → Telegram**. X, Threads, Meta Ads and TikTok each need a developer
+@BotFather and pastes its token in **Add connector → Telegram**. MAX needs one file: `platform-api2.max.ru` is signed by
+the Russian Trusted Root CA (Минцифры), which no stock image trusts, so set `MAX_ROOT_CA_PATH` to its PEM (or let the
+installation's owner paste it in **Settings › Connectors**), with the steps in `docs/social-apps-checklist.md`. X,
+Threads, Meta Ads and TikTok each need a developer
 app you register with the vendor, their variables set as `docs/social-apps-checklist.md` says, step by step; without
 them the service doesn't show as connectable.
 

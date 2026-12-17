@@ -9382,6 +9382,18 @@
       "label": "Enviar mensajes",
       "description": "Enviar, editar y fijar mensajes y archivos como el bot. Borrar mensajes, expulsar personas y los enlaces de invitación piden aprobación."
     },
+    "max_messages_read": {
+      "label": "Leer mensajes",
+      "description": "Ver los chats del bot y leer lo que la gente le escribe, sus comentarios y sus miembros."
+    },
+    "max_messages_write": {
+      "label": "Enviar mensajes",
+      "description": "Enviar, editar y fijar mensajes, archivos y botones como el bot, y responder a un botón que alguien pulsó. Borrar mensajes pide aprobación."
+    },
+    "max_chats_admin": {
+      "label": "Administrar chats",
+      "description": "Quitar y bloquear personas, cambiar el título y la descripción de un chat, reemplazar sus administradores y salir. Todo esto pide aprobación."
+    },
     "x_posts_read": {
       "label": "Leer publicaciones",
       "description": "Leer las publicaciones y menciones de la cuenta, publicaciones por id y recientes por búsqueda."
@@ -10330,6 +10342,9 @@
       },
       "telegram": {
         "message": "Mensaje al bot de Telegram"
+      },
+      "max": {
+        "message": "Mensaje al bot de MAX"
       }
     },
     "when": {
@@ -15479,6 +15494,19 @@
       "reconnect": "Volver a conectar",
       "replaceText": "Reemplaza el inicio de sesión actual. Quién lo usa sigue igual."
     },
+    "max": {
+      "connectTeam": "Conectar bot del equipo",
+      "reconnectTeam": "Reconectar bot del equipo",
+      "addPersonal": "Agregar bot personal",
+      "connectPersonal": "Conectar bot personal",
+      "reconnectPersonal": "Reconectar bot personal",
+      "teamBot": "Bot del equipo",
+      "personalBot": "Bot personal",
+      "botId": "ID del bot: {{id}}",
+      "infoTitle": "Cómo funciona el bot MAX",
+      "infoText": "Un token de bot de MAX Business permite a los agentes leer sus chats, grupos y canales y enviar mensajes como el bot. Agrega el bot a un grupo para leerlo y hazlo administrador del canal para publicar. La API de MAX necesita el certificado del Ministerio de Transformación Digital de Rusia en este servidor.",
+      "certNote": "La API de MAX necesita el certificado del Ministerio de Transformación Digital de Rusia en este servidor. Se puede agregar en la tarjeta de MAX."
+    },
     "can": {
       "github": {
         "1": "Leer código, issues y pull requests",
@@ -15862,6 +15890,12 @@
         "2": "Enviar mensajes y archivos como el bot",
         "ask": "Borrar, expulsar y los enlaces de invitación siempre piden tu aprobación"
       },
+      "max": {
+        "1": "Leer lo que la gente escribe al bot",
+        "2": "Enviar mensajes, archivos y botones como el bot",
+        "3": "Administrar chats: personas, títulos, administradores",
+        "ask": "Borrar, quitar personas y cambiar administradores siempre piden tu aprobación"
+      },
       "x": {
         "1": "Leer las publicaciones y menciones de la cuenta",
         "2": "Publicar con fotos o un video",
@@ -16141,6 +16175,7 @@
       "reddit": "Publicaciones, comentarios y comunidades de Reddit.",
       "whatsapp": "Mensajes y plantillas de WhatsApp Business.",
       "telegram": "Un bot tuyo de Telegram: sus chats, grupos y canales.",
+      "max": "Un bot tuyo de MAX: sus chats, grupos y canales.",
       "x": "Publicaciones en tu cuenta de X: escribir, leer menciones y buscar.",
       "threads": "Publicaciones y respuestas en tu cuenta de Threads.",
       "tiktok": "Tu perfil y videos de TikTok, y videos enviados a tus borradores.",
@@ -17034,6 +17069,19 @@
       "offer_feedback": "Ofrecer reportar un problema",
       "live_insights": "Leer el panel de Clarity",
       "list_chats": "Listar chats",
+      "list_members": "Listar a las personas de un chat",
+      "list_admins": "Listar administradores de un chat",
+      "get_my_membership": "Ver el rol del bot en un chat",
+      "get_pinned_message": "Ver el mensaje fijado de un chat",
+      "read_comments": "Leer comentarios",
+      "send_comment": "Comentar",
+      "edit_comment": "Editar un comentario",
+      "answer_callback": "Responder a un botón",
+      "remove_member": "Quitar a alguien de un chat",
+      "set_admins": "Definir los administradores de un chat",
+      "revoke_admin": "Quitar a un administrador del chat",
+      "set_chat_info": "Cambiar la información de un chat",
+      "leave_chat": "Salir de un chat",
       "read_messages": "Leer mensajes",
       "get_chat": "Ver chat",
       "send_file": "Enviar archivo",
@@ -17442,6 +17490,24 @@
     "telegram": {
       "token": "Token del bot",
       "steps": "En Telegram, abre @BotFather, envía /newbot, elige un nombre y un usuario que termine en «bot» y pega aquí el token que te dé. Para leer un grupo, añade el bot. Para publicar en un canal, hazlo admin allí."
+    },
+    "max": {
+      "token": "Token del bot",
+      "steps": "Abre business.max.ru, ve a Bots de chat, crea un bot y abre sus ajustes (⋮), luego pega aquí su token. Para leer un grupo, añade el bot. Para publicar en un canal, hazlo administrador. Quien administra este servidor puede necesitar antes añadir el certificado del Ministerio de Desarrollo Digital de Rusia (en el conector MAX).",
+      "caTitle": "Certificado del Ministerio de Desarrollo Digital de Rusia",
+      "caText": "La API de MAX está firmada por la Russian Trusted Root CA, en la que ningún servidor confía por defecto. Pega el certificado (el .pem de gu-st.ru) o apunta `MAX_ROOT_CA_PATH` a él. Nunca desactives la verificación del certificado.",
+      "caHint": "El nombre del certificado, tal como se lee",
+      "caInvalid": "Ese archivo no es un certificado PEM.",
+      "caEnv": "El certificado del Ministerio de Desarrollo Digital de Rusia está en los ajustes de este servidor (MAX_ROOT_CA_PATH).",
+      "caPick": "Elegir el archivo",
+      "caPaste": "O pegar el texto",
+      "caDrop": "O suelta el archivo aquí",
+      "caFetch": "Descargar y configurar",
+      "caRefresh": "Descargar de nuevo",
+      "caDownloadFailed": "La dirección del regulador no devolvió ningún certificado. Elige el archivo o pega el texto.",
+      "caHandshakeFailed": "Ese certificado no abre una conexión con MAX, así que no se cambió nada. Elige el archivo o pega el texto.",
+      "caTooLarge": "Ese archivo supera los 64 KB: el certificado ocupa unos kilobytes.",
+      "caUnreadable": "No se pudo leer ese archivo."
     },
     "x": {
       "consent": "Los agentes con acceso a X publican en esta cuenta por su cuenta. Borrar una publicación pregunta antes, y la página de cada agente limita lo que puede hacer. Una cuenta de X funciona en un workspace a la vez."

@@ -11,6 +11,7 @@ import {
   connectionFor,
   connectionViewFor,
   connectOverHttp,
+  connectorAvatarFile,
   connectorGrantValidator,
   connectorListing,
   createApiKeyConnection,
@@ -31,6 +32,7 @@ import {
   openOnComputer,
   peekOAuthState,
   personalAgents,
+  refreshConnectionAccount,
   relayArmAgain,
   relayDone,
   relayReady,
@@ -49,6 +51,7 @@ import {
 import { createRoute, z } from "@hono/zod-openapi";
 import { sessionUser } from "../../auth";
 import { isExpectedError } from "../../http/errors";
+import { imageFile } from "../../http/image-file";
 import { trustedLoopbackOrigin } from "../../http/native-hosts";
 import { githubAccess } from "../github-app";
 import { afterOAuthConnected, customDepsOf, OthersQuery, Outcome, Personal, ViaComputer } from "./connectors-custom";
@@ -91,6 +94,14 @@ const Connection = z
         "`oauth`, `api_key`, `none`, or `github_app`: GitHub through the workspace's GitHub App installations alone (ADR 0156), whose accounts are `accountLabel`; it has no Reconectar.",
     }),
     accountLabel: z.string().nullable(),
+    accountName: z
+      .string()
+      .nullable()
+      .openapi({ description: "The account's own display name at the vendor (a MAX bot's name)." }),
+    accountAvatarUrl: z.string().nullable().openapi({
+      description: "Our own address of the account's picture (a MAX bot's avatar), served behind the session.",
+    }),
+    accountId: z.string().nullable().openapi({ description: "The vendor's id of the account (a MAX bot's user id)." }),
     tokenExpiresAt: z.string().nullable(),
     createdAt: z.string(),
     revokedAt: z.string().nullable(),
@@ -204,6 +215,19 @@ export function connectorRoutes(deps: AppDeps) {
   const { db, config, adapters } = deps;
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
+  app.use("/connector-avatars/*", requireSession(deps.auth));
+  // A native connector account's picture (MAX's bot avatar), from our own address.
+  app.get("/connector-avatars/:orgId/:connectionId/:file", async (c) =>
+    imageFile(
+      await connectorAvatarFile(
+        { db, http: deps.extras?.http },
+        c.get("user").id,
+        c.req.param("orgId"),
+        c.req.param("connectionId"),
+        c.req.param("file"),
+      ),
+    ),
+  );
   // The OAuth callback is a browser navigation: from the web app it carries our session; from the phone app
   // (the system browser) it doesn't, and it only hands the code back to the app (see the callback).
   const session = requireSession(deps.auth);
@@ -343,6 +367,26 @@ export function connectorRoutes(deps: AppDeps) {
       let row = label === undefined ? null : await renameConnection(db, userId, orgId, connectionId, label);
       if (personal === false) row = await moveConnectionToTeam(db, userId, orgId, connectionId);
       if (!row) throw new ValidationError("Nothing to change: send a label, or personal: false");
+      return c.json(connectionViewFor(row, userId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/connectors/{connectionId}/refresh-account",
+      tags,
+      security,
+      summary: "Ask a native connector again for its account's details (MAX: the bot's name and avatar)",
+      description:
+        "Calls the vendor with the stored key and keeps what it answers (`accountLabel`, `accountName`, `accountId`, `accountAvatarUrl`). When the vendor doesn't answer the stored details stay, so a card still opens. Anyone who may read the connection may ask.",
+      request: { params: OrgParams.extend({ connectionId: z.uuid() }), body: body(z.object({})) },
+      responses: { 200: json(Connection), ...errors },
+    }),
+    async (c) => {
+      const { orgId, connectionId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      const row = await refreshConnectionAccount(connectorDeps, userId, orgId, connectionId);
       return c.json(connectionViewFor(row, userId), 200);
     },
   );

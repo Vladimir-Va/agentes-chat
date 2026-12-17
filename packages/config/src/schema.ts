@@ -991,6 +991,12 @@ export const envVars = {
     section: "Connectors",
     secret: true,
   },
+  MAX_ROOT_CA_PATH: {
+    schema: z.string().optional(),
+    description:
+      "Path to the Russian Trusted Root CA (Минцифры) PEM file, for the MAX connector (ADR 0281). `platform-api2.max.ru` is signed by it, and no stock Node, Bun or Docker image trusts it, so every MAX call fails with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` without it. This variable wins; the installation's owner can also paste the certificate in Settings › Connectors (it is kept sealed, like the other installation secrets) and that one is used when the variable is unset. Never disable TLS verification instead: a certificate from https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt, whose SHA-256 fingerprint starts `d2:6d:2d:02:31:b7:c3:9f`. Upload hosts (iu.oneme.ru, omub.okcdn.ru) use ordinary CAs and need nothing.",
+    section: "Connectors",
+  },
   MCP_CALLER_IDENTITY: {
     schema: z
       .string()

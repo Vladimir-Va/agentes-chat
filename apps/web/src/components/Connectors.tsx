@@ -293,9 +293,20 @@ export function ConnectorsSection({
     return {
       key: `on:${item.id}`,
       item,
-      icon: <ConnectorIcon def={item.def} image={item.image} label={name} />,
+      icon: (
+        <ConnectorIcon
+          def={item.def}
+          image={item.image}
+          label={name}
+          avatar={item.def?.id === "max" ? item.accountAvatarUrl : undefined}
+        />
+      ),
       name,
-      sub: [item.account, t("connectors.toolsCount", { count: item.tools })].filter((x): x is string => !!x),
+      sub: [
+        item.account,
+        item.def?.id === "max" ? item.accountName : null,
+        t("connectors.toolsCount", { count: item.tools }),
+      ].filter((x): x is string => !!x),
       need: item.needsReconnect
         ? { text: t("connectors.composio.needsReconnect"), label: reconnectLabel, name: reconnectName, run: signIn }
         : adds

@@ -20,8 +20,9 @@ import { type ComposioConnectors, completeComposioOAuth, forgetComposioAccount }
 import { beginMcpOAuth, isCustom, storeCustomConnection } from "./custom";
 import { offersCatalog } from "./listing";
 import type { McpConnect } from "./mcp";
+import { deleteMaxRootCa, maxFetch } from "./native/max-trust";
 import { NATIVE_SERVICES } from "./native/services";
-import { NativeError } from "./native/types";
+import { type NativeAccount, NativeError } from "./native/types";
 import { clientAuth, connectorClientUrl, getOAuthClient, type McpOAuthDeps, probeMcpServer } from "./oauth-mcp";
 import {
   DESKTOP_OAUTH_RETURN,
@@ -305,6 +306,11 @@ export function missingOAuthScopes(c: Pick<ConnectorConnection, "connector" | "a
 }
 
 /** Public view: no secrets. */
+/** The hash in a connector avatar's address: a new picture gets a new address, so browsers never keep the old one. */
+const avatarHash = (url: string) => createHash("sha256").update(url).digest("hex").slice(0, 12);
+const connectorAvatarPath = (c: Pick<ConnectorConnection, "id" | "orgId" | "accountAvatarUrl">) =>
+  c.accountAvatarUrl ? `/api/app/connector-avatars/${c.orgId}/${c.id}/${avatarHash(c.accountAvatarUrl)}` : null;
+
 export const connectionView = (c: ConnectorConnection) => ({
   id: c.id,
   ownerUserId: c.ownerUserId,
@@ -313,6 +319,10 @@ export const connectionView = (c: ConnectorConnection) => ({
   serverUrl: c.serverUrl,
   authType: c.authType,
   accountLabel: c.accountLabel,
+  accountName: c.accountName,
+  /** Our own address of the account's picture, never the vendor's URL with its own parameters. */
+  accountAvatarUrl: connectorAvatarPath(c),
+  accountId: c.accountId,
   tokenExpiresAt: c.tokenExpiresAt ? c.tokenExpiresAt.toISOString() : null,
   createdAt: c.createdAt.toISOString(),
   revokedAt: c.revokedAt ? c.revokedAt.toISOString() : null,
@@ -332,6 +342,9 @@ export function connectionViewFor(c: ConnectorConnection, actorId: string, agent
     label: othersLabel(v.label, c.accountLabel),
     serverUrl: "",
     accountLabel: null,
+    accountName: null,
+    accountAvatarUrl: null,
+    accountId: null,
     tokenExpiresAt: null,
     reconnectAdds: [],
   };
@@ -362,6 +375,8 @@ async function storeConnection(
     secret: ConnectionSecret | null;
     tokenExpiresAt?: Date | null;
     accountLabel?: string | null;
+    accountName?: string | null;
+    accountAvatarUrl?: string | null;
     accountId?: string | null;
     oauthClientId?: string | null;
     resource?: string | null;
@@ -408,6 +423,8 @@ async function storeConnection(
         kekId: sealed?.kekId ?? null,
         tokenExpiresAt: input.tokenExpiresAt ?? null,
         accountLabel: input.accountLabel ?? null,
+        accountName: input.accountName ?? null,
+        accountAvatarUrl: input.accountAvatarUrl ?? null,
         accountId: input.accountId ?? null,
         oauthClientId: input.oauthClientId ?? null,
         resource: input.resource ?? null,
@@ -488,7 +505,14 @@ export async function createApiKeyConnection(
     serverUrl,
     label: input.label,
     secret,
-    ...(account ? { accountLabel: account.label, accountId: account.id } : {}),
+    ...(account
+      ? {
+          accountLabel: account.label,
+          accountId: account.id,
+          accountName: account.name ?? null,
+          accountAvatarUrl: account.avatarUrl ?? null,
+        }
+      : {}),
     owner: input.personal ? actorId : null,
   });
   return secret ? nativeConnected(deps, connection, secret) : connection;
@@ -500,7 +524,11 @@ const nativeHttp = (deps: Pick<ConnectorDeps, "http">) => deps.http ?? fetch;
  * A connector of our own checks the key or sign-in before it is stored and names its account (`@acme_bot`); a key the
  * vendor refuses is the person's to fix, so it fails the connect. Null for any other connector.
  */
-async function nativeAccount(deps: ConnectorDeps, connector: string, secret: ConnectionSecret) {
+async function nativeAccount(
+  deps: ConnectorDeps,
+  connector: string,
+  secret: ConnectionSecret,
+): Promise<NativeAccount | null> {
   const service = nativeServiceOf(connector);
   if (!service?.account) return null;
   try {
@@ -528,7 +556,7 @@ async function gitAccount(
   serverUrl: string,
   secret: ConnectionSecret,
   personal: boolean,
-) {
+): Promise<NativeAccount | null> {
   const host = gitHostOf(connector);
   const token = tokenOfSecret(secret);
   if (!host?.account || !token || (host.id === "github" && !personal)) return null;
@@ -586,6 +614,92 @@ async function nativeConnected(deps: ConnectorDeps, connection: ConnectorConnect
     .returning();
   caches.connections.delete(`${connection.orgId}:active`);
   return row ?? connection;
+}
+
+/**
+ * Asks a native connector again what account its stored key reaches (MAX's `GET /me`: the bot's name and avatar may
+ * have changed since it was connected). Keeps what was stored when the vendor doesn't answer, so a card still opens.
+ * Anyone who may read the connection may ask; someone else's personal connection still reads as missing.
+ */
+export async function refreshConnectionAccount(
+  deps: ConnectorDeps,
+  actorId: string,
+  orgId: string,
+  connectionId: string,
+): Promise<ConnectorConnection> {
+  const connection = await connectionFor(deps.db, actorId, orgId, connectionId, "read");
+  const service = nativeServiceOf(connection.connector);
+  if (!service?.account) return connection;
+  const secret = await openConnectionSecret(deps.keyWrappers, connection).catch(() => null);
+  if (!secret) return connection;
+  let account: NativeAccount | null;
+  try {
+    account = await service.account(secret, nativeHttp(deps));
+  } catch (error) {
+    if (error instanceof NativeError && error.code === "connector.needs_reconnect") throw error;
+    return connection;
+  }
+  if (!account) return connection;
+  const next = {
+    accountLabel: account.label,
+    accountId: account.id,
+    accountName: account.name ?? null,
+    accountAvatarUrl: account.avatarUrl ?? null,
+  };
+  if (
+    connection.accountLabel === next.accountLabel &&
+    connection.accountId === next.accountId &&
+    connection.accountName === next.accountName &&
+    connection.accountAvatarUrl === next.accountAvatarUrl
+  ) {
+    return connection;
+  }
+  const [row] = await deps.db
+    .update(connectorConnections)
+    .set(next)
+    .where(eq(connectorConnections.id, connection.id))
+    .returning();
+  caches.connections.delete(`${orgId}:active`);
+  return row ?? connection;
+}
+
+/** Hosts MAX serves a bot's picture from: never any other address a stored profile could name. */
+const MAX_AVATAR_HOST = /(^|\.)(oneme\.ru|max\.ru)$/i;
+const MAX_AVATAR_MAX = 2 * 1024 * 1024;
+
+/**
+ * A native connector account's stored picture (MAX's bot avatar), served from our own address so the web app never
+ * calls the vendor's image host or keeps a stale picture: the address carries a hash of the stored URL.
+ */
+export async function connectorAvatarFile(
+  deps: Pick<ConnectorDeps, "db" | "http">,
+  actorId: string,
+  orgId: string,
+  connectionId: string,
+  file: string,
+): Promise<{ body: Uint8Array; contentType: string }> {
+  const c = await connectionFor(deps.db, actorId, orgId, connectionId, "read");
+  if (!c.accountAvatarUrl || file !== avatarHash(c.accountAvatarUrl)) throw new NotFoundError("Avatar not found");
+  let url: URL;
+  try {
+    url = new URL(c.accountAvatarUrl);
+  } catch {
+    throw new NotFoundError("Avatar not found");
+  }
+  if (c.connector !== "max" || url.protocol !== "https:" || !MAX_AVATAR_HOST.test(url.hostname)) {
+    throw new NotFoundError("Avatar not found");
+  }
+  let res: Response;
+  try {
+    res = await maxFetch(nativeHttp(deps))(url.href, { signal: AbortSignal.timeout(15_000) });
+  } catch {
+    throw new NotFoundError("Avatar not found");
+  }
+  const contentType = res.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "";
+  if (!res.ok || !/^image\/(png|jpeg|webp|gif)$/.test(contentType)) throw new NotFoundError("Avatar not found");
+  const body = new Uint8Array(await res.arrayBuffer());
+  if (body.byteLength === 0 || body.byteLength > MAX_AVATAR_MAX) throw new NotFoundError("Avatar not found");
+  return { body, contentType };
 }
 
 /**
@@ -837,6 +951,15 @@ async function dropConnection(tx: Executor, orgId: string, row: ConnectorConnect
     target: { type: "connector", id: row.id },
     details: { connector: row.connector, label: auditLabel(row) },
   });
+  // The Russian Ministry of Digital Development certificate is for MAX's API alone: removing the last MAX connector
+  // removes it too, so no secret stays behind for a connector the installation no longer has.
+  if (row.connector === "max") {
+    const left = await tx
+      .select({ id: connectorConnections.id })
+      .from(connectorConnections)
+      .where(and(eq(connectorConnections.connector, "max"), isNull(connectorConnections.revokedAt)));
+    if (left.length === 0) await deleteMaxRootCa(tx, actor);
+  }
   return row;
 }
 

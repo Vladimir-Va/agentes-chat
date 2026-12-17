@@ -69,6 +69,7 @@ import type {
   LocalSpeech,
   MachineAccount,
   MachineAccountKind,
+  MaxRootCa,
   Me,
   Member,
   MemberPresence,
@@ -881,6 +882,10 @@ export interface FakeState {
    * (null). Saving one makes GIFs available here (`media.gifsAvailable`), removing it takes them away.
    */
   gifKey?: GifKey;
+  /** `system.maxRootCa`: MAX's certificate (ADR 0281); unset = I'm not its owner on a self-hosted server (null). */
+  maxRootCa?: MaxRootCa;
+  /** `system.downloadMaxRootCa` refuses, as a certificate MAX doesn't answer with does (`max_ca_handshake_failed`). */
+  maxRootCaDownloadFails?: boolean;
   /** `system.speechLocal` for the installation's owner (with `speechKey`): unset = not offered here. */
   speechLocal?: LocalSpeech;
   /** `system.speechKey`: unset = I'm not the installation's owner on a self-hosted server (null). */
@@ -1748,6 +1753,30 @@ export const CATALOG: ConnectorCatalog = {
   ],
 };
 
+/** MAX as the catalog lists it (for MAX's connector page in the store). */
+export const MAX_CONNECTOR: ConnectorDef = {
+  ...(CATALOG.connectors.find((d) => d.id === "github") as ConnectorDef),
+  id: "max",
+  label: "MAX",
+  category: "social",
+  description: "A MAX bot of yours: its chats, groups and channels.",
+  auth: ["api_key"],
+  oauthConfigured: false,
+  available: true,
+  serverUrl: "https://platform-api2.max.ru",
+  iconUrl: "/connectors/max.svg",
+  brandColor: "#471AFF",
+  scopes: [
+    {
+      id: "max:messages.read",
+      label: "Read messages",
+      description: "List the bot's chats and read what people wrote to it, its comments and its members.",
+      sensitive: false,
+    },
+  ],
+  tools: [{ name: "list_chats", scope: "max:messages.read", sensitive: false }],
+};
+
 let n = 0;
 const id = (prefix: string) => `${prefix}-${++n}`;
 /** A connect_ai page's sign-in: how many times its status was read. */
@@ -2125,6 +2154,31 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.gifKey = { source: null, hint: null, state: "off" };
         state.media = { ...state.media, gifsAvailable: false };
         return state.gifKey;
+      },
+      maxRootCa: async () => state.maxRootCa ?? null,
+      downloadMaxRootCa: async () => {
+        log("system.downloadMaxRootCa");
+        if (!state.maxRootCa) throw new ApiError(404, "not_found", "Not found");
+        if (state.maxRootCaDownloadFails) {
+          throw new ApiError(422, "max_ca_handshake_failed", "That certificate doesn't open a connection to MAX.");
+        }
+        state.maxRootCa = { source: "settings", hint: "Russian Trusted Root CA", state: "ok" };
+        return state.maxRootCa;
+      },
+      saveMaxRootCa: async (pem) => {
+        log("system.saveMaxRootCa", pem.length);
+        if (!state.maxRootCa) throw new ApiError(404, "not_found", "Not found");
+        if (!pem.includes("BEGIN CERTIFICATE")) {
+          throw new ApiError(422, "max_ca_invalid", "That file is no PEM certificate.");
+        }
+        state.maxRootCa = { source: "settings", hint: "Russian Trusted Root CA", state: "ok" };
+        return state.maxRootCa;
+      },
+      removeMaxRootCa: async () => {
+        log("system.removeMaxRootCa");
+        if (!state.maxRootCa) throw new ApiError(404, "not_found", "Not found");
+        state.maxRootCa = { source: null, hint: null, state: "off" };
+        return state.maxRootCa;
       },
       speechKey: async () => state.speechKey ?? null,
       saveSpeechKey: async (input) => {
@@ -5000,6 +5054,12 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         const conn = state.connections.find((c) => c.id === connectionId);
         if (!conn) throw new ApiError(404, "not_found", "Connection not found");
         conn.ownerUserId = null;
+        return structuredClone(conn);
+      },
+      refreshAccount: async (orgId, connectionId) => {
+        log("connectors.refreshAccount", orgId, connectionId);
+        const conn = state.connections.find((c) => c.id === connectionId);
+        if (!conn) throw new ApiError(404, "not_found", "Connection not found");
         return structuredClone(conn);
       },
       disconnect: async (orgId, connectionId) => {

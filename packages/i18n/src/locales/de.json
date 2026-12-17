@@ -9118,6 +9118,18 @@
       "label": "Nachrichten senden",
       "description": "Nachrichten und Dateien als Bot senden, bearbeiten und anheften. Nachrichten löschen, Leute sperren und Einladungslinks fragen nach Freigabe."
     },
+    "max_messages_read": {
+      "label": "Nachrichten lesen",
+      "description": "Die Chats des Bots auflisten und lesen, was Leute ihm schreiben, sowie seine Kommentare und Mitglieder."
+    },
+    "max_messages_write": {
+      "label": "Nachrichten senden",
+      "description": "Nachrichten, Dateien und Buttons als der Bot senden, bearbeiten und anheften und auf einen gedrückten Button antworten. Löschen von Nachrichten braucht eine Freigabe."
+    },
+    "max_chats_admin": {
+      "label": "Chats verwalten",
+      "description": "Leute entfernen und blockieren, Titel und Beschreibung eines Chats ändern, seine Admins ersetzen und den Chat verlassen. Alles davon braucht eine Freigabe."
+    },
     "x_posts_read": {
       "label": "Beiträge lesen",
       "description": "Die Beiträge und Erwähnungen des Kontos lesen, Beiträge per ID und neue Beiträge per Suche."
@@ -10042,6 +10054,9 @@
       },
       "telegram": {
         "message": "Nachricht an den Telegram-Bot"
+      },
+      "max": {
+        "message": "Nachricht an den MAX-Bot"
       }
     },
     "when": {
@@ -15010,6 +15025,19 @@
       "reconnect": "Erneut verbinden",
       "replaceText": "Ersetzt die aktuelle Anmeldung. Wer sie nutzt, bleibt gleich."
     },
+    "max": {
+      "connectTeam": "Team-Bot verbinden",
+      "reconnectTeam": "Team-Bot erneut verbinden",
+      "addPersonal": "Persönlichen Bot hinzufügen",
+      "connectPersonal": "Persönlichen Bot verbinden",
+      "reconnectPersonal": "Persönlichen Bot erneut verbinden",
+      "teamBot": "Team-Bot",
+      "personalBot": "Persönlicher Bot",
+      "botId": "Bot-ID: {{id}}",
+      "infoTitle": "So funktioniert der MAX-Bot",
+      "infoText": "Ein Bot-Token aus MAX Business lässt Agenten seine Chats, Gruppen und Kanäle lesen und Nachrichten als Bot senden. Füge den Bot zu einer Gruppe hinzu, um sie zu lesen, und mache ihn zum Kanal-Admin, um zu posten. Die API von MAX benötigt das Zertifikat des russischen Ministeriums für digitale Entwicklung auf diesem Server.",
+      "certNote": "Die API von MAX benötigt das Zertifikat des russischen Ministeriums für digitale Entwicklung auf diesem Server. Es kann in der MAX-Karte hinzugefügt werden."
+    },
     "can": {
       "github": {
         "1": "Code, Issues und Pull Requests lesen",
@@ -15393,6 +15421,12 @@
         "2": "Nachrichten und Dateien als Bot senden",
         "ask": "Löschen, Sperren und Einladungslinks fragen immer nach deiner Freigabe"
       },
+      "max": {
+        "1": "Lesen, was Leute dem Bot schreiben",
+        "2": "Nachrichten, Dateien und Buttons als der Bot senden",
+        "3": "Chats verwalten: Leute, Titel, Admins",
+        "ask": "Löschen, Leute entfernen und Admins ändern brauchen immer deine Freigabe"
+      },
       "x": {
         "1": "Beiträge und Erwähnungen des Kontos lesen",
         "2": "Mit Bildern oder einem Video posten",
@@ -15668,6 +15702,7 @@
       "reddit": "Beiträge, Kommentare und Communitys auf Reddit.",
       "whatsapp": "Nachrichten und Vorlagen von WhatsApp Business.",
       "telegram": "Ein eigener Telegram-Bot: seine Chats, Gruppen und Kanäle.",
+      "max": "Ein eigener MAX-Bot: seine Chats, Gruppen und Kanäle.",
       "x": "Beiträge auf deinem X-Konto: schreiben, Erwähnungen lesen und suchen.",
       "threads": "Beiträge und Antworten auf deinem Threads-Konto.",
       "tiktok": "Dein TikTok-Profil und deine Videos, und Videos in deinen Entwürfen.",
@@ -16561,6 +16596,19 @@
       "offer_feedback": "Problemmeldung anbieten",
       "live_insights": "Clarity-Dashboard lesen",
       "list_chats": "Chats auflisten",
+      "list_members": "Leute eines Chats auflisten",
+      "list_admins": "Admins eines Chats auflisten",
+      "get_my_membership": "Die Rolle des Bots in einem Chat sehen",
+      "get_pinned_message": "Die angeheftete Nachricht eines Chats sehen",
+      "read_comments": "Kommentare lesen",
+      "send_comment": "Kommentieren",
+      "edit_comment": "Kommentar bearbeiten",
+      "answer_callback": "Auf einen Button antworten",
+      "remove_member": "Jemanden aus einem Chat entfernen",
+      "set_admins": "Admins eines Chats setzen",
+      "revoke_admin": "Chat-Admin entfernen",
+      "set_chat_info": "Chat-Infos ändern",
+      "leave_chat": "Chat verlassen",
       "read_messages": "Nachrichten lesen",
       "get_chat": "Chat ansehen",
       "send_file": "Datei senden",
@@ -16949,6 +16997,24 @@
     "telegram": {
       "token": "Bot-Token",
       "steps": "Öffne in Telegram @BotFather, sende /newbot, wähle einen Namen und einen Benutzernamen, der auf „bot“ endet, und füge hier das Token ein, das er dir gibt. Um eine Gruppe zu lesen, füge den Bot hinzu. Um in einem Kanal zu posten, mach ihn dort zum Admin."
+    },
+    "max": {
+      "token": "Bot-Token",
+      "steps": "Öffne business.max.ru, gehe zu Chat-Bots, erstelle einen Bot und öffne seine Einstellungen (⋮), dann füge sein Token hier ein. Um eine Gruppe zu lesen, füge den Bot hinzu. Um in einen Kanal zu schreiben, mache ihn zum Admin. Wer diesen Server betreibt, muss vorher vielleicht das Zertifikat des russischen Ministeriums für digitale Entwicklung hinzufügen (im MAX-Konnektor).",
+      "caTitle": "Zertifikat des russischen Ministeriums für digitale Entwicklung",
+      "caText": "Die API von MAX ist von der Russian Trusted Root CA signiert, der kein Server standardmäßig vertraut. Füge das Zertifikat ein (die .pem von gu-st.ru) oder zeige mit `MAX_ROOT_CA_PATH` darauf. Schalte stattdessen nie die Zertifikatsprüfung ab.",
+      "caHint": "Der Name des Zertifikats, wie er gelesen wird",
+      "caInvalid": "Diese Datei ist kein PEM-Zertifikat.",
+      "caEnv": "Das Zertifikat des russischen Ministeriums für digitale Entwicklung steht in den Einstellungen dieses Servers (MAX_ROOT_CA_PATH).",
+      "caPick": "Datei wählen",
+      "caPaste": "Oder einfügen",
+      "caDrop": "Oder lege die Datei hier ab",
+      "caFetch": "Herunterladen und einrichten",
+      "caRefresh": "Erneut herunterladen",
+      "caDownloadFailed": "Die Adresse der Behörde hat kein Zertifikat geliefert. Wähle die Datei oder füge den Text ein.",
+      "caHandshakeFailed": "Dieses Zertifikat öffnet keine Verbindung zu MAX, es wurde also nichts geändert. Wähle die Datei oder füge den Text ein.",
+      "caTooLarge": "Diese Datei ist über 64 KB: das Zertifikat hat ein paar Kilobyte.",
+      "caUnreadable": "Diese Datei konnte nicht gelesen werden."
     },
     "x": {
       "consent": "Agenten mit Zugriff auf X posten selbstständig auf diesem Konto. Einen Beitrag löschen fragt vorher, und die Seite jedes Agenten schränkt ein, was er darf. Ein X-Konto funktioniert in jeweils einem Workspace."

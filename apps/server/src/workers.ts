@@ -50,6 +50,7 @@ import {
   type PluginDeps,
   pollGitHub,
   pollMailWatches,
+  pollMaxBots,
   pollTelegramBots,
   postAutonomyDigests,
   pruneAgentPictures,
@@ -65,6 +66,7 @@ import {
   purgeApps,
   purgeDeletedArtifacts,
   purgeDeletedWikiPages,
+  purgeMaxUpdates,
   purgeTelegramUpdates,
   queueApprovalDigests,
   queueSurfaceNudges,
@@ -291,12 +293,16 @@ export const WORKER_INTERVALS_MS = {
   mailPoll: 30_000,
   /** Telegram bots on a server the internet doesn't reach: `getUpdates` (ADR 0170 §5). */
   telegramPoll: 30_000,
+  /** MAX bots on a server the internet doesn't reach (or not on 443): `GET /updates` (ADR 0281). */
+  maxPoll: 30_000,
   /** GitHub on a server its webhook doesn't reach (ADR 0156 addendum of 2026-12-02). */
   githubPoll: 60_000,
   /** Long-lived tokens of our own connectors renewed before they end (Threads). */
   connectorTokens: 12 * 3600_000,
   /** What Telegram bots heard past 30 days. */
   telegramPurge: 6 * 3600_000,
+  /** What MAX bots heard past 30 days. */
+  maxPurge: 6 * 3600_000,
   /** Plugins (ADR 0280): each install's own cadence is in `sweepPlugins`. */
   plugins: 60_000,
   /** Composio accounts' state: mailboxes (expired → "Reconnect") and connectors marked to reconnect (working again → active). */
@@ -627,6 +633,10 @@ export function startWorkers(deps: WorkerDeps) {
       const fired = await pollTelegramBots(connectors);
       if (fired > 0) void ticks.get("outbox")?.();
     });
+    every("maxPoll", WORKER_INTERVALS_MS.maxPoll, async () => {
+      const fired = await pollMaxBots(connectors);
+      if (fired > 0) void ticks.get("outbox")?.();
+    });
   }
   if (connectors) {
     // Threads' 60-day tokens no call renewed in time (ADR 0170 §3).
@@ -642,6 +652,7 @@ export function startWorkers(deps: WorkerDeps) {
     });
   }
   every("telegramPurge", WORKER_INTERVALS_MS.telegramPurge, () => purgeTelegramUpdates(db));
+  every("maxPurge", WORKER_INTERVALS_MS.maxPurge, () => purgeMaxUpdates(db));
   const plugins = deps.plugins;
   if (plugins) {
     every(

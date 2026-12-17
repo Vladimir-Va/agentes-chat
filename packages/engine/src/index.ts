@@ -112,6 +112,19 @@ export * from "./connectors/custom";
 export * from "./connectors/listing";
 export * from "./connectors/mcp";
 export * from "./connectors/native";
+export {
+  MAX_KEEP_DAYS,
+  MAX_MESSAGE_MAX,
+  maxCall,
+  maxChatTitle,
+  maxDedupeKey,
+  maxWebhookBase,
+  maxWebhookPath,
+  purgeMaxUpdates,
+  refreshMaxChat,
+  splitMaxText,
+} from "./connectors/native/max";
+export * from "./connectors/native/max-trust";
 export * from "./connectors/native/media";
 export { purgeTelegramUpdates, telegramWebhookPath } from "./connectors/native/telegram";
 export * from "./connectors/oauth-mcp";

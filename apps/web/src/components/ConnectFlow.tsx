@@ -654,9 +654,9 @@ function ConnectStep({
   }
   if (!open) return null;
 
-  // A Telegram bot connects with the token @BotFather gives, a Clarity project with its Data Export token: not an API
-  // key, and each says where to get its own.
-  const ownToken = def?.id === "telegram" || def?.id === "clarity" ? def.id : null;
+  // A Telegram bot connects with the token @BotFather gives, a MAX bot with the token business.max.ru gives it, a
+  // Clarity project with its Data Export token: not an API key, and each says where to get its own.
+  const ownToken = def?.id === "telegram" || def?.id === "max" || def?.id === "clarity" ? def.id : null;
   // A git host (GitLab, Bitbucket, a git server) connects with an access token, and may run at its own address.
   const gitHost = def?.id === "gitlab" || def?.id === "bitbucket" || def?.id === "git" ? def.id : null;
   const keyLabel = ownToken
@@ -720,6 +720,7 @@ function ConnectStep({
     >
       {!(notApproved && ownOffered) && needsKeyAlert}
       {keyGuide && preset && <KeyGuide id={keyGuide} name={preset.label} />}
+      {def?.id === "max" && <p className="small muted">{t("connectors.max.certNote")}</p>}
       {def?.address && gitHost && (
         <Field
           label={t("connectFlow.git.address")}

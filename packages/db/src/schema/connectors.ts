@@ -56,6 +56,10 @@ export const connectorConnections = pgTable(
     accountLabel: text(),
     /** The provider's id of that account (`acct_…`): the same account connected again is that row. */
     accountId: text(),
+    /** The account's own display name at the provider (a MAX bot's name), for its card. */
+    accountName: text(),
+    /** The account's avatar at the provider (a MAX bot's picture), kept as the fallback for its card. */
+    accountAvatarUrl: text(),
     /**
      * What this connection's tool names start with (`stripe` → `stripe_list_customers`), set once: renaming
      * never changes a tool's name, so per-tool grants and denials keep applying. A catalog connector's is its id.
@@ -99,6 +103,11 @@ export const connectorConnections = pgTable(
     status: text().notNull().default("active"),
     /** Why it needs reconnecting. */
     lastError: text(),
+    /**
+     * A native connector's place in its own stream of updates, for one that polls (MAX's `marker`): the last one it
+     * handed back, sent again with the next `GET /updates`. Null: nothing heard yet, or a webhook.
+     */
+    pollCursor: text(),
     createdByUserId: text().references(() => users.id, { onDelete: "set null" }),
     /**
      * A personal connection's person (the Vault's split, ADR 0144; ADR 0099 addendum): only they see its details and
@@ -496,6 +505,44 @@ export const telegramUpdates = pgTable(
   },
   (t) => [
     unique().on(t.connectionId, t.updateId),
+    index().on(t.connectionId, t.chatId, t.receivedAt),
+    index().on(t.receivedAt),
+  ],
+);
+
+/**
+ * What a MAX bot connection heard (ADR 0281): MAX keeps a bot's updates for a short while and has no list of chats
+ * (`GET /chats` was removed in 2026), so its chats and their recent messages are only these rows. One row per update,
+ * by webhook or `GET /updates`, deduplicated by a key built from the update's own facts (MAX sends no `update_id`),
+ * plus the bot's own sends (no key), so a chat reads as a conversation.
+ */
+export const maxUpdates = pgTable(
+  "max_updates",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    connectionId: uuid()
+      .notNull()
+      .references(() => connectorConnections.id, { onDelete: "cascade" }),
+    /** MAX's `update_type` plus the ids it carries; null for what the bot sent. */
+    dedupeKey: text(),
+    updateType: text().notNull(),
+    chatId: text().notNull(),
+    chatType: text(),
+    chatTitle: text(),
+    senderName: text(),
+    senderId: text(),
+    messageId: text(),
+    text: text(),
+    /** `message`, `edited`, `sent` (the bot's own), `callback`, `comment` or `member` (the bot added or removed). */
+    kind: text().notNull(),
+    status: text(),
+    receivedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.connectionId, t.dedupeKey),
     index().on(t.connectionId, t.chatId, t.receivedAt),
     index().on(t.receivedAt),
   ],

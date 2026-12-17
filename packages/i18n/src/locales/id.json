@@ -8799,6 +8799,18 @@
       "label": "Kirim pesan",
       "description": "Kirim, ubah, dan sematkan pesan dan file sebagai bot. Menghapus pesan, memblokir orang, dan tautan undangan meminta persetujuan."
     },
+    "max_messages_read": {
+      "label": "Baca pesan",
+      "description": "Daftar obrolan bot dan baca apa yang orang tulis kepadanya, komentarnya, dan anggotanya."
+    },
+    "max_messages_write": {
+      "label": "Kirim pesan",
+      "description": "Kirim, sunting, dan sematkan pesan, berkas, serta tombol sebagai bot, dan jawab tombol yang ditekan. Menghapus pesan meminta persetujuan."
+    },
+    "max_chats_admin": {
+      "label": "Kelola obrolan",
+      "description": "Keluarkan dan blokir orang, ubah judul dan deskripsi obrolan, ganti adminnya, dan keluar. Semuanya meminta persetujuan."
+    },
     "x_posts_read": {
       "label": "Baca postingan",
       "description": "Baca postingan dan sebutan akun, postingan menurut id, dan postingan terbaru lewat pencarian."
@@ -9715,6 +9727,9 @@
       },
       "telegram": {
         "message": "Pesan ke bot Telegram"
+      },
+      "max": {
+        "message": "Pesan ke bot MAX"
       }
     },
     "when": {
@@ -14464,6 +14479,19 @@
       "reconnect": "Hubungkan ulang",
       "replaceText": "Menggantikan sesi masuk saat ini. Siapa yang memakainya tetap sama."
     },
+    "max": {
+      "connectTeam": "Hubungkan bot tim",
+      "reconnectTeam": "Hubungkan ulang bot tim",
+      "addPersonal": "Tambah bot pribadi",
+      "connectPersonal": "Hubungkan bot pribadi",
+      "reconnectPersonal": "Hubungkan ulang bot pribadi",
+      "teamBot": "Bot tim",
+      "personalBot": "Bot pribadi",
+      "botId": "ID bot: {{id}}",
+      "infoTitle": "Cara kerja bot MAX",
+      "infoText": "Token bot dari MAX Business memungkinkan agen membaca chat, grup, dan kanalnya serta mengirim pesan sebagai bot. Tambahkan bot ke grup untuk membacanya dan jadikan admin kanal untuk memposting. API MAX memerlukan sertifikat Kementerian Pengembangan Digital Rusia di server ini.",
+      "certNote": "API MAX memerlukan sertifikat Kementerian Pengembangan Digital Rusia di server ini. Itu dapat ditambahkan di kartu MAX."
+    },
     "can": {
       "github": {
         "1": "Membaca kode, issue, dan pull request",
@@ -14847,6 +14875,12 @@
         "2": "Kirim pesan dan file sebagai bot",
         "ask": "Menghapus, memblokir, dan tautan undangan selalu meminta persetujuan Anda"
       },
+      "max": {
+        "1": "Baca apa yang orang tulis ke bot",
+        "2": "Kirim pesan, berkas, dan tombol sebagai bot",
+        "3": "Kelola obrolan: orang, judul, admin",
+        "ask": "Menghapus, mengeluarkan orang, dan mengganti admin selalu meminta persetujuanmu"
+      },
       "x": {
         "1": "Baca postingan dan sebutan akun",
         "2": "Posting dengan gambar atau video",
@@ -15118,6 +15152,7 @@
       "reddit": "Postingan, komentar, dan komunitas Reddit.",
       "whatsapp": "Pesan dan template WhatsApp Business.",
       "telegram": "Bot Telegram milik Anda: obrolan, grup, dan kanalnya.",
+      "max": "Bot MAX milikmu: obrolan, grup, dan salurannya.",
       "x": "Postingan di akun X Anda: menulis, membaca sebutan, dan mencari.",
       "threads": "Postingan dan balasan di akun Threads Anda.",
       "tiktok": "Profil dan video TikTok Anda, serta video yang dikirim ke draf Anda.",
@@ -16011,6 +16046,19 @@
       "offer_feedback": "Tawarkan laporan masalah",
       "live_insights": "Baca dasbor Clarity",
       "list_chats": "Daftar obrolan",
+      "list_members": "Daftar orang di obrolan",
+      "list_admins": "Daftar admin obrolan",
+      "get_my_membership": "Lihat peran bot di obrolan",
+      "get_pinned_message": "Lihat pesan tersemat obrolan",
+      "read_comments": "Baca komentar",
+      "send_comment": "Komentari",
+      "edit_comment": "Sunting komentar",
+      "answer_callback": "Jawab tombol",
+      "remove_member": "Keluarkan seseorang dari obrolan",
+      "set_admins": "Tetapkan admin obrolan",
+      "revoke_admin": "Cabut admin obrolan",
+      "set_chat_info": "Ubah info obrolan",
+      "leave_chat": "Keluar dari obrolan",
       "read_messages": "Baca pesan",
       "get_chat": "Lihat obrolan",
       "send_file": "Kirim file",
@@ -16377,6 +16425,24 @@
     "telegram": {
       "token": "Token bot",
       "steps": "Di Telegram, buka @BotFather, kirim /newbot, pilih nama dan username yang berakhiran “bot”, lalu tempel token yang diberikannya di sini. Untuk membaca grup, tambahkan bot ke grup itu. Untuk memposting di kanal, jadikan admin di sana."
+    },
+    "max": {
+      "token": "Token bot",
+      "steps": "Buka business.max.ru, masuk ke Bot obrolan, buat bot, buka pengaturannya (⋮), lalu tempel tokennya di sini. Untuk membaca grup, tambahkan bot. Untuk mengirim di saluran, jadikan bot admin. Pengelola server ini mungkin perlu lebih dulu menambahkan sertifikat Kementerian Pembangunan Digital Rusia (di konektor MAX).",
+      "caTitle": "Sertifikat Kementerian Pembangunan Digital Rusia",
+      "caText": "API MAX ditandatangani oleh Russian Trusted Root CA, yang tidak dipercaya server mana pun secara bawaan. Tempel sertifikatnya (berkas .pem dari gu-st.ru) atau arahkan `MAX_ROOT_CA_PATH` ke sana. Jangan pernah mematikan pemeriksaan sertifikat sebagai gantinya.",
+      "caHint": "Nama sertifikat, seperti yang terbaca",
+      "caInvalid": "Berkas itu bukan sertifikat PEM.",
+      "caEnv": "Sertifikat Kementerian Pembangunan Digital Rusia ada di pengaturan server ini (MAX_ROOT_CA_PATH).",
+      "caPick": "Pilih berkas",
+      "caPaste": "Atau tempel teksnya",
+      "caDrop": "Atau lepas berkasnya di sini",
+      "caFetch": "Unduh dan atur",
+      "caRefresh": "Unduh lagi",
+      "caDownloadFailed": "Alamat regulator tidak mengembalikan sertifikat. Pilih berkas atau tempel teksnya.",
+      "caHandshakeFailed": "Sertifikat itu tidak membuka koneksi ke MAX, jadi tidak ada yang diubah. Pilih berkas atau tempel teksnya.",
+      "caTooLarge": "Berkas itu lebih dari 64 KB: sertifikatnya hanya beberapa kilobyte.",
+      "caUnreadable": "Berkas itu tidak bisa dibaca."
     },
     "x": {
       "consent": "Agen yang diberi X memposting di akun ini sendiri. Menghapus postingan bertanya dulu, dan halaman tiap agen membatasi apa yang boleh dilakukannya. Satu akun X berfungsi di satu workspace dalam satu waktu."

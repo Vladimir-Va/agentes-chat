@@ -9065,6 +9065,18 @@
       "label": "Mesaj gönderme",
       "description": "Bot olarak mesaj ve dosya gönderir, düzenler ve sabitler. Mesaj silme, kişi yasaklama ve davet bağlantıları onay ister."
     },
+    "max_messages_read": {
+      "label": "Mesajları oku",
+      "description": "Botun sohbetlerini listeler, insanların ona yazdıklarını, yorumları ve üyeleri okur."
+    },
+    "max_messages_write": {
+      "label": "Mesaj gönder",
+      "description": "Bot olarak mesaj, dosya ve düğme gönderir, düzenler ve sabitler, basılan bir düğmeye yanıt verir. Mesaj silme onay ister."
+    },
+    "max_chats_admin": {
+      "label": "Sohbetleri yönet",
+      "description": "Kişileri çıkarır ve engeller, sohbetin başlığını ve açıklamasını değiştirir, yöneticilerini değiştirir ve sohbetten ayrılır. Hepsi onay ister."
+    },
     "x_posts_read": {
       "label": "Gönderileri okuma",
       "description": "Hesabın gönderilerini ve bahsetmelerini, kimliğe göre gönderileri ve aramayla son gönderileri okur."
@@ -9987,6 +9999,9 @@
       },
       "telegram": {
         "message": "Telegram botuna mesaj"
+      },
+      "max": {
+        "message": "MAX botuna mesaj"
       }
     },
     "when": {
@@ -14934,6 +14949,19 @@
       "reconnect": "Yeniden bağla",
       "replaceText": "Mevcut girişin yerini alır. Kimin kullandığı aynı kalır."
     },
+    "max": {
+      "connectTeam": "Takım botunu bağla",
+      "reconnectTeam": "Takım botunu yeniden bağla",
+      "addPersonal": "Kişisel bot ekle",
+      "connectPersonal": "Kişisel bot bağla",
+      "reconnectPersonal": "Kişisel botu yeniden bağla",
+      "teamBot": "Takım botu",
+      "personalBot": "Kişisel bot",
+      "botId": "Bot kimliği: {{id}}",
+      "infoTitle": "MAX botu nasıl çalışır",
+      "infoText": "MAX Business'tan alınan bot belirteci, ajanların sohbetlerini, gruplarını ve kanallarını okumasını ve bot olarak mesaj göndermesini sağlar. Okumak için botu bir gruba ekleyin ve paylaşmak için kanal yöneticisi yapın. MAX API'si bu sunucuda Rusya Dijital Gelişim Bakanlığı sertifikası ister.",
+      "certNote": "MAX API'si bu sunucuda Rusya Dijital Gelişim Bakanlığı sertifikası ister. MAX kartından eklenebilir."
+    },
     "can": {
       "github": {
         "1": "Kodu, sorun kayıtlarını ve çekme isteklerini okur",
@@ -15317,6 +15345,12 @@
         "2": "Bot olarak mesaj ve dosya gönderme",
         "ask": "Silme, yasaklama ve davet bağlantıları her zaman onayınızı ister"
       },
+      "max": {
+        "1": "İnsanların bota yazdıklarını oku",
+        "2": "Bot olarak mesaj, dosya ve düğme gönder",
+        "3": "Sohbetleri yönet: kişiler, başlıklar, yöneticiler",
+        "ask": "Silme, kişi çıkarma ve yönetici değişikliği her zaman onayını ister"
+      },
       "x": {
         "1": "Hesabın gönderilerini ve bahsetmelerini okuma",
         "2": "Görsel veya videoyla paylaşma",
@@ -15592,6 +15626,7 @@
       "reddit": "Reddit gönderileri, yorumları ve toplulukları.",
       "whatsapp": "WhatsApp Business mesajları ve şablonları.",
       "telegram": "Size ait bir Telegram botu: sohbetleri, grupları ve kanalları.",
+      "max": "Sana ait bir MAX botu: sohbetleri, grupları ve kanalları.",
       "x": "X hesabınızdaki gönderiler: yazma, bahsetmeleri okuma ve arama.",
       "threads": "Threads hesabınızdaki gönderiler ve yanıtlar.",
       "tiktok": "TikTok profiliniz ve videolarınız, taslaklarınıza gönderilen videolar.",
@@ -16485,6 +16520,19 @@
       "offer_feedback": "Sorun bildirmeyi öner",
       "live_insights": "Clarity panosunu okuma",
       "list_chats": "Sohbetleri listele",
+      "list_members": "Sohbetteki kişileri listele",
+      "list_admins": "Sohbetin yöneticilerini listele",
+      "get_my_membership": "Sohbette botun rolünü gör",
+      "get_pinned_message": "Sohbetin sabitlenmiş mesajını gör",
+      "read_comments": "Yorumları oku",
+      "send_comment": "Yorum yap",
+      "edit_comment": "Bir yorumu düzenle",
+      "answer_callback": "Düğmeye yanıt ver",
+      "remove_member": "Birini sohbetten çıkar",
+      "set_admins": "Sohbetin yöneticilerini ayarla",
+      "revoke_admin": "Sohbet yöneticisini kaldır",
+      "set_chat_info": "Sohbet bilgilerini değiştir",
+      "leave_chat": "Sohbetten ayrıl",
       "read_messages": "Mesajları oku",
       "get_chat": "Sohbeti gör",
       "send_file": "Dosya gönder",
@@ -16873,6 +16921,24 @@
     "telegram": {
       "token": "Bot token'ı",
       "steps": "Telegram'da @BotFather'ı açın, /newbot gönderin, bir ad ve “bot” ile biten bir kullanıcı adı seçin, sonra verdiği token'ı buraya yapıştırın. Bir grubu okumak için botu gruba ekleyin. Bir kanalda paylaşmak için orada yönetici yapın."
+    },
+    "max": {
+      "token": "Bot belirteci",
+      "steps": "business.max.ru'yu aç, Sohbet botları'na git, bir bot oluştur ve ayarlarını (⋮) aç, sonra belirtecini buraya yapıştır. Bir grubu okumak için botu gruba ekle. Bir kanala yazmak için onu yönetici yap. Bu sunucuyu yöneten kişinin önce Rusya Dijital Kalkınma Bakanlığı sertifikasını eklemesi gerekebilir (MAX bağlayıcısı içinde).",
+      "caTitle": "Rusya Dijital Kalkınma Bakanlığı sertifikası",
+      "caText": "MAX'ın API'si, hiçbir sunucunun varsayılan olarak güvenmediği Russian Trusted Root CA ile imzalanmıştır. Sertifikayı (gu-st.ru'daki .pem) yapıştır ya da `MAX_ROOT_CA_PATH` ile ona işaret et. Bunun yerine sertifika doğrulamasını asla kapatma.",
+      "caHint": "Okunduğu şekliyle sertifikanın adı",
+      "caInvalid": "O dosya bir PEM sertifikası değil.",
+      "caEnv": "Rusya Dijital Kalkınma Bakanlığı sertifikası bu sunucunun ayarlarında (MAX_ROOT_CA_PATH).",
+      "caPick": "Dosyayı seç",
+      "caPaste": "Ya da metni yapıştır",
+      "caDrop": "Ya da dosyayı buraya bırak",
+      "caFetch": "İndir ve kur",
+      "caRefresh": "Yeniden indir",
+      "caDownloadFailed": "Düzenleyicinin adresi bir sertifika döndürmedi. Dosyayı seçin ya da metni yapıştırın.",
+      "caHandshakeFailed": "Bu sertifika MAX'e bağlantı açmıyor, bu yüzden hiçbir şey değişmedi. Dosyayı seçin ya da metni yapıştırın.",
+      "caTooLarge": "O dosya 64 KB'den büyük: sertifika birkaç kilobayttır.",
+      "caUnreadable": "O dosya okunamadı."
     },
     "x": {
       "consent": "X verilen ajanlar bu hesapta kendi başına paylaşım yapar. Gönderi silmek önce sorar ve her ajanın sayfası neler yapabileceğini daraltır. Bir X hesabı aynı anda tek bir çalışma alanında çalışır."

@@ -9755,6 +9755,18 @@
       "label": "Wysyłanie wiadomości",
       "description": "Wysyłanie, edytowanie i przypinanie wiadomości i plików jako bot. Usuwanie wiadomości, banowanie osób i linki zaproszeń wymagają zatwierdzenia."
     },
+    "max_messages_read": {
+      "label": "Czytaj wiadomości",
+      "description": "Lista czatów bota, czytanie tego, co ludzie mu piszą, jego komentarzy i członków."
+    },
+    "max_messages_write": {
+      "label": "Wysyłaj wiadomości",
+      "description": "Wysyłaj, edytuj i przypinaj wiadomości, pliki i przyciski jako bot oraz odpowiadaj na wciśnięty przycisk. Usuwanie wiadomości wymaga zatwierdzenia."
+    },
+    "max_chats_admin": {
+      "label": "Zarządzaj czatami",
+      "description": "Usuwaj i blokuj osoby, zmieniaj tytuł i opis czatu, wymieniaj jego administratorów i wychodź z czatu. Każda z tych czynności wymaga zatwierdzenia."
+    },
     "x_posts_read": {
       "label": "Czytanie postów",
       "description": "Czytanie postów i wzmianek konta, postów po id i najnowszych postów z wyszukiwania."
@@ -10711,6 +10723,9 @@
       },
       "telegram": {
         "message": "Wiadomość do bota w Telegramie"
+      },
+      "max": {
+        "message": "Wiadomość do bota MAX"
       }
     },
     "when": {
@@ -16127,6 +16142,19 @@
       "reconnect": "Połącz ponownie",
       "replaceText": "Zastępuje obecne logowanie. Kto z niego korzysta, pozostaje bez zmian."
     },
+    "max": {
+      "connectTeam": "Połącz bota zespołu",
+      "reconnectTeam": "Połącz ponownie bota zespołu",
+      "addPersonal": "Dodaj osobistego bota",
+      "connectPersonal": "Połącz osobistego bota",
+      "reconnectPersonal": "Połącz ponownie osobistego bota",
+      "teamBot": "Bot zespołu",
+      "personalBot": "Osobisty bot",
+      "botId": "ID bota: {{id}}",
+      "infoTitle": "Jak działa bot MAX",
+      "infoText": "Token bota z MAX Business pozwala agentom czytać jego czaty, grupy i kanały oraz wysyłać wiadomości jako bot. Dodaj bota do grupy, aby ją czytać, i ustaw go jako administratora kanału, aby publikować. API MAX wymaga certyfikatu rosyjskiego Ministerstwa Rozwoju Cyfrowego na tym serwerze.",
+      "certNote": "API MAX wymaga certyfikatu rosyjskiego Ministerstwa Rozwoju Cyfrowego na tym serwerze. Można go dodać w karcie MAX."
+    },
     "can": {
       "github": {
         "1": "Czytanie kodu, issues i pull requestów",
@@ -16510,6 +16538,12 @@
         "2": "Wysyłanie wiadomości i plików jako bot",
         "ask": "Usuwanie, banowanie i linki zaproszeń zawsze proszą o Twoje zatwierdzenie"
       },
+      "max": {
+        "1": "Czytaj, co ludzie piszą botowi",
+        "2": "Wysyłaj wiadomości, pliki i przyciski jako bot",
+        "3": "Zarządzaj czatami: osoby, tytuły, administratorzy",
+        "ask": "Usuwanie, usuwanie osób i zmiana administratorów zawsze wymagają twojego zatwierdzenia"
+      },
       "x": {
         "1": "Czytanie postów i wzmianek konta",
         "2": "Publikowanie ze zdjęciami lub filmem",
@@ -16793,6 +16827,7 @@
       "reddit": "Posty, komentarze i społeczności na Reddicie.",
       "whatsapp": "Wiadomości i szablony WhatsApp Business.",
       "telegram": "Twój bot w Telegramie: jego czaty, grupy i kanały.",
+      "max": "Twój bot MAX: jego czaty, grupy i kanały.",
       "x": "Posty na Twoim koncie X: pisanie, czytanie wzmianek i wyszukiwanie.",
       "threads": "Posty i odpowiedzi na Twoim koncie Threads.",
       "tiktok": "Twój profil i filmy w TikToku oraz filmy wysłane do wersji roboczych.",
@@ -17686,6 +17721,19 @@
       "offer_feedback": "Zaproponuj zgłoszenie problemu",
       "live_insights": "Odczyt pulpitu Clarity",
       "list_chats": "Lista czatów",
+      "list_members": "Lista osób w czacie",
+      "list_admins": "Lista administratorów czatu",
+      "get_my_membership": "Zobacz rolę bota na czacie",
+      "get_pinned_message": "Zobacz przypiętą wiadomość czatu",
+      "read_comments": "Czytaj komentarze",
+      "send_comment": "Skomentuj",
+      "edit_comment": "Edytuj komentarz",
+      "answer_callback": "Odpowiedz na przycisk",
+      "remove_member": "Usuń kogoś z czatu",
+      "set_admins": "Ustaw administratorów czatu",
+      "revoke_admin": "Odbierz uprawnienia administratora czatu",
+      "set_chat_info": "Zmień informacje o czacie",
+      "leave_chat": "Wyjdź z czatu",
       "read_messages": "Czytaj wiadomości",
       "get_chat": "Pokaż czat",
       "send_file": "Wyślij plik",
@@ -18118,6 +18166,24 @@
     "telegram": {
       "token": "Token bota",
       "steps": "W Telegramie otwórz @BotFather, wyślij /newbot, wybierz nazwę i nazwę użytkownika kończącą się na „bot”, a potem wklej tu otrzymany token. Aby czytać grupę, dodaj do niej bota. Aby publikować na kanale, zrób go tam administratorem."
+    },
+    "max": {
+      "token": "Token bota",
+      "steps": "Otwórz business.max.ru, wejdź w Boty czatu, utwórz bota i otwórz jego ustawienia (⋮), potem wklej jego token tutaj. Aby czytać grupę, dodaj bota. Aby pisać na kanale, zrób go administratorem. Kto prowadzi ten serwer, może najpierw musieć dodać certyfikat rosyjskiego Ministerstwa Rozwoju Cyfrowego (w konektorze MAX).",
+      "caTitle": "Certyfikat rosyjskiego Ministerstwa Rozwoju Cyfrowego",
+      "caText": "API MAX jest podpisane przez Russian Trusted Root CA, której żaden serwer nie ufa domyślnie. Wklej certyfikat (plik .pem z gu-st.ru) albo wskaż go w `MAX_ROOT_CA_PATH`. Nigdy nie wyłączaj w zamian weryfikacji certyfikatu.",
+      "caHint": "Nazwa certyfikatu, taka jak została odczytana",
+      "caInvalid": "Ten plik nie jest certyfikatem PEM.",
+      "caEnv": "Certyfikat rosyjskiego Ministerstwa Rozwoju Cyfrowego jest w ustawieniach tego serwera (MAX_ROOT_CA_PATH).",
+      "caPick": "Wybierz plik",
+      "caPaste": "Albo wklej tekst",
+      "caDrop": "Albo upuść plik tutaj",
+      "caFetch": "Pobierz i skonfiguruj",
+      "caRefresh": "Pobierz ponownie",
+      "caDownloadFailed": "Adres regulatora nie zwrócił certyfikatu. Wybierz plik albo wklej tekst.",
+      "caHandshakeFailed": "Ten certyfikat nie otwiera połączenia z MAX, więc nic nie zostało zmienione. Wybierz plik albo wklej tekst.",
+      "caTooLarge": "Ten plik ma ponad 64 KB: certyfikat ma kilka kilobajtów.",
+      "caUnreadable": "Nie udało się odczytać tego pliku."
     },
     "x": {
       "consent": "Agenci z dostępem do X publikują na tym koncie samodzielnie. Usunięcie posta najpierw pyta, a strona każdego agenta ogranicza, co może robić. Konto X działa naraz tylko w jednym workspace."

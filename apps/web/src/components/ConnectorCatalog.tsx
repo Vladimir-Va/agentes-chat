@@ -33,6 +33,7 @@ import { BrandArt, brandCover } from "@/components/BrandArt";
 import { DatabaseIcon } from "@/components/DatabaseConnect";
 import { FlowTitle } from "@/components/FlowTitle";
 import { MailIcon, mailAuthKind, mailChoiceName } from "@/components/MailConnect";
+import { MaxCertificateCard } from "@/components/MaxCertificateCard";
 import { useOrg } from "@/components/org-context";
 import {
   KindTag,
@@ -122,6 +123,14 @@ export interface CatalogEntry {
   /** Its connect form, for what connecting assumes (for whom, how to sign in); none when there is nothing to choose. */
   advanced?: () => void;
   plugin?: PluginEntry;
+}
+
+/** One way the store's footer offers for a service (MAX: the team's bot or the person's own). */
+export interface CatalogChoice {
+  key: string;
+  label: string;
+  primary?: boolean;
+  run: () => void;
 }
 
 /** A category tab of the store, or its fixed one. */
@@ -665,18 +674,22 @@ export function ServiceDialog({
   open,
   onClose,
   onOpenKey,
+  choicesFor,
 }: {
   entry: CatalogEntry | null;
   open: boolean;
   onClose: () => void;
   /** Opens another entry's dialog: a plugin's notice offers the store's other way to its service. */
   onOpenKey?: (key: string) => void;
+  /** Ways to connect this service instead of its one button (MAX: team bot or personal bot). */
+  choicesFor?: (entry: CatalogEntry) => CatalogChoice[] | null | undefined;
 }) {
   const { t } = useTranslation();
   if (!entry) return null;
   if (entry.plugin) {
     return <PluginDialog entry={entry} plugin={entry.plugin} open={open} onClose={onClose} onOpenKey={onOpenKey} />;
   }
+  const choices = choicesFor?.(entry) ?? null;
   const how = entry.how ?? "oneClick";
   const label = t(
     !entry.connected
@@ -708,6 +721,13 @@ export function ServiceDialog({
           </div>
         </dl>
         <EntryCan entry={entry} title={t("connectors.detail.can")} />
+        {entry.key === "max" && (
+          <section>
+            <h4>{t("connectors.max.infoTitle")}</h4>
+            <p className="store-after">{t("connectors.max.infoText")}</p>
+          </section>
+        )}
+        {entry.key === "max" && <MaxCertificateCard />}
         {entry.after && (
           <section>
             <h4>{t("connectors.store.afterTitle")}</h4>
@@ -733,7 +753,21 @@ export function ServiceDialog({
           )
         }
       >
-        {entry.available ? (
+        {choices ? (
+          choices.map((choice) => (
+            <Button
+              key={choice.key}
+              variant={choice.primary ? "primary" : "default"}
+              aria-label={choice.label}
+              onClick={() => {
+                onClose();
+                choice.run();
+              }}
+            >
+              {choice.label}
+            </Button>
+          ))
+        ) : entry.available ? (
           <Button
             variant="primary"
             aria-label={label}

@@ -12,6 +12,7 @@ import type {
   LiveDocs,
   LiveImages,
   LocalSpeech,
+  MaxRootCa,
   McpConnect,
   ModelGateway,
   ResolveHost,
@@ -72,6 +73,8 @@ export interface AppExtras {
    * servers) = those routes answer 404.
    */
   gifKey?: GifKey;
+  /** MAX's Russian Trusted Root CA (ADR 0281), for its owner's routes; absent = those routes answer 404. */
+  maxRootCa?: MaxRootCa;
   /** The server's GitHub App (ADR 0156): env or made from Settings; absent = `GITHUB_APP_*` alone. */
   githubApp?: GitHubAppSettings;
   /** Speech engines and what voice messages need (ADR 0100); absent: no voice messages. */

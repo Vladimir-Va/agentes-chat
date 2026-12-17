@@ -51,6 +51,7 @@ const APPS: Record<string, string> = {
   reddit: "Reddit",
   whatsapp: "WhatsApp",
   telegram: "Telegram",
+  max: "MAX",
   clarity: "Microsoft Clarity",
   x: "X",
   tiktok: "TikTok",

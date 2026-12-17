@@ -10136,6 +10136,20 @@ export const en = {
       description:
         "Send, edit and pin messages and files as the bot. Deleting messages, banning people and invite links ask for approval.",
     },
+    max_messages_read: {
+      label: "Read messages",
+      description: "List the bot's chats and read what people wrote to it, its comments and its members.",
+    },
+    max_messages_write: {
+      label: "Send messages",
+      description:
+        "Send, edit and pin messages, files and buttons as the bot, and answer a button someone pressed. Deleting messages asks for approval.",
+    },
+    max_chats_admin: {
+      label: "Manage chats",
+      description:
+        "Remove and block people, change a chat's title and description, replace its admins and leave a chat. Every one of these asks for approval.",
+    },
     x_posts_read: {
       label: "Read posts",
       description: "Read the account's posts and mentions, posts by id and recent posts by search.",
@@ -11064,6 +11078,7 @@ export const en = {
       "issue.created": "Task created in agentes",
       "deploy.succeeded": "Deploy finished",
       "telegram.message": "Message to the Telegram bot",
+      "max.message": "Message to the MAX bot",
     },
     when: { event: "When: {{event}}" },
     /** A GitHub pull request routine's filters, under its event in the form. */
@@ -16292,6 +16307,21 @@ export const en = {
       reconnect: "Reconnect",
       replaceText: "Replaces the current sign-in. Who uses it stays the same.",
     },
+    max: {
+      connectTeam: "Connect team bot",
+      reconnectTeam: "Reconnect team bot",
+      addPersonal: "Add personal bot",
+      connectPersonal: "Connect personal bot",
+      reconnectPersonal: "Reconnect personal bot",
+      teamBot: "Team bot",
+      personalBot: "Personal bot",
+      botId: "Bot ID: {{id}}",
+      infoTitle: "How the MAX bot works",
+      infoText:
+        "A bot token from MAX Business lets agents read its chats, groups and channels and send messages as the bot. Add the bot to a group to read it and make it a channel admin to post. MAX's API needs the Russian Ministry of Digital Development certificate on this server.",
+      certNote:
+        "MAX's API needs the Russian Ministry of Digital Development certificate on this server. It can be added in the MAX card.",
+    },
     can: {
       github: {
         "1": "Read code, issues and pull requests",
@@ -16470,6 +16500,12 @@ export const en = {
         "1": "Read what people write to the bot",
         "2": "Send messages and files as the bot",
         ask: "Deleting, banning and invite links always ask for your approval",
+      },
+      max: {
+        "1": "Read what people write to the bot",
+        "2": "Send messages, files and buttons as the bot",
+        "3": "Manage chats: people, titles, admins",
+        ask: "Deleting, removing people and admins always ask for your approval",
       },
       x: {
         "1": "Read the account's posts and mentions",
@@ -16692,6 +16728,7 @@ export const en = {
       reddit: "Reddit posts, comments and communities.",
       whatsapp: "WhatsApp Business messages and templates.",
       telegram: "A Telegram bot of yours: its chats, groups and channels.",
+      max: "A MAX bot of yours: its chats, groups and channels.",
       x: "Posts on your X account: write, read mentions and search.",
       threads: "Posts and replies on your Threads account.",
       tiktok: "Your TikTok profile and videos, and videos sent to your drafts.",
@@ -17616,6 +17653,19 @@ export const en = {
       offer_feedback: "Offer to report a problem",
       live_insights: "Read the Clarity dashboard",
       list_chats: "List chats",
+      list_members: "List people in a chat",
+      list_admins: "List a chat's admins",
+      get_my_membership: "See the bot's role in a chat",
+      get_pinned_message: "See a chat's pinned message",
+      read_comments: "Read comments",
+      send_comment: "Comment",
+      edit_comment: "Edit a comment",
+      answer_callback: "Answer a button",
+      remove_member: "Remove someone from a chat",
+      set_admins: "Set a chat's admins",
+      revoke_admin: "Remove a chat admin",
+      set_chat_info: "Change a chat's info",
+      leave_chat: "Leave a chat",
       read_messages: "Read messages",
       get_chat: "See chat",
       send_file: "Send file",
@@ -18051,6 +18101,29 @@ export const en = {
       token: "Bot token",
       steps:
         "In Telegram, open @BotFather, send /newbot, pick a name and a username that ends in “bot”, then paste the token it gives you here. To read a group, add the bot to it. To post in a channel, make it an admin there.",
+    },
+    max: {
+      token: "Bot token",
+      steps:
+        "Open business.max.ru, go to Chats bots, create a bot and open its settings (⋮), then paste its token here. To read a group, add the bot to it. To post in a channel, make it an admin there. Whoever runs this server may first need to add the Russian Ministry of Digital Development certificate (inside the MAX connector).",
+      caTitle: "Russian Ministry of Digital Development certificate",
+      caText:
+        "MAX's API is signed by the Russian Trusted Root CA, which no server trusts by default. Paste the certificate (the .pem from gu-st.ru) or point `MAX_ROOT_CA_PATH` at it. Never turn off certificate checks instead.",
+      caHint: "The certificate's name, as it is read",
+      caInvalid: "That file is no PEM certificate.",
+      caEnv:
+        "The Russian Ministry of Digital Development certificate is set in this server's settings (MAX_ROOT_CA_PATH).",
+      caPick: "Choose the file",
+      caPaste: "Or paste it",
+      caDrop: "Or drop the file here",
+      caFetch: "Download and set up",
+      caRefresh: "Download it again",
+      caDownloadFailed:
+        "The regulator's address didn't answer with a certificate. Choose the file or paste it instead.",
+      caHandshakeFailed:
+        "That certificate doesn't open a connection to MAX, so nothing was changed. Choose the file or paste it instead.",
+      caTooLarge: "That file is over 64 KB: the certificate is a few kilobytes.",
+      caUnreadable: "Couldn't read that file.",
     },
     x: {
       consent:

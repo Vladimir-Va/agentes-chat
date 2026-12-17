@@ -446,6 +446,13 @@ const KNOWN = {
   jev_key_invalid: "jev.steps.invalid",
   // GIPHY refused the key pasted for GIFs (ADR 0091): said under its field, nothing kept.
   gif_key_invalid: "settings.media.giphy.invalid",
+  // MAX's certificate is no PEM at all (ADR 0281): said under its field, nothing kept.
+  max_ca_invalid: "connectFlow.max.caInvalid",
+  // The regulator handed out nothing, or a certificate MAX doesn't answer with (ADR 0281): nothing was kept.
+  max_ca_download_failed: "connectFlow.max.caDownloadFailed",
+  max_ca_handshake_failed: "connectFlow.max.caHandshakeFailed",
+  // MAX's certificate is set in the server's own settings (`MAX_ROOT_CA_PATH`).
+  max_ca_env: "connectFlow.max.caEnv",
   // A key's test call on save: nothing kept (`keyRefusal` adds the provider's words and where to fix it).
   provider_key_invalid: "settings.keyRefused",
   provider_key_no_credit: "settings.keyNoCredit",

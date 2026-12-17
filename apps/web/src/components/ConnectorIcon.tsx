@@ -1,5 +1,5 @@
 import type { ConnectorDef } from "@agenteschat/client";
-import { CONNECTOR_MARK, OWN_MARK, SERVER_ICON } from "@agenteschat/client/lib/connected";
+import { CONNECTOR_AVATAR, CONNECTOR_MARK, OWN_MARK, SERVER_ICON } from "@agenteschat/client/lib/connected";
 import { Icon } from "@agenteschat/ui";
 import { type CSSProperties, useState } from "react";
 
@@ -17,15 +17,25 @@ export function ConnectorIcon({
   def,
   size = "md",
   image,
+  avatar,
 }: {
   def: Pick<ConnectorDef, "iconUrl" | "brandColor"> | null;
   /** The service's name, said beside the mark by the caller (the mark itself is hidden from screen readers). */
   label: string;
   size?: "md" | "lg" | "line";
   image?: string | null;
+  /** A native connector account's picture from our own route; falls back to the service's mark when absent or broken. */
+  avatar?: string | null;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const cls = `connector-icon${size === "md" ? "" : ` connector-icon--${size}`}`;
+  if (avatar && CONNECTOR_AVATAR.test(avatar) && avatar !== failed) {
+    return (
+      <span className={`${cls} connector-icon--brand`} aria-hidden="true">
+        <img className="connector-icon__img" src={avatar} alt="" onError={() => setFailed(avatar)} />
+      </span>
+    );
+  }
   // Only a file of ours goes into the CSS `url()`.
   if (def?.iconUrl && CONNECTOR_MARK.test(def.iconUrl)) {
     const style = {

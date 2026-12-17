@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { freemem, hostname, totalmem } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -69,6 +69,7 @@ import {
   composioUsageHook,
   createGifKey,
   createLocalKeyWrapper,
+  createMaxRootCa,
   createSiteIcons,
   defaultEmailFrom,
   drainLocalRuns,
@@ -104,6 +105,7 @@ import {
   serverLending,
   setApprovalWording,
   setFontsDir,
+  setMaxRootCa,
   setMessageLinkBase,
   setPlacesUrl,
   setRestrictionNotices,
@@ -451,6 +453,16 @@ async function boot(
     });
     await gifKey.ready();
   }
+  // MAX's certificate (ADR 0281): MAX_ROOT_CA_PATH wins, else the one its owner pasted in Settings. Read before the
+  // connector calls anything; every other host keeps the store's own roots.
+  const maxRootCa = createMaxRootCa({
+    db: database.db,
+    keyWrapper: adapters.keyWrapper,
+    keyWrappers: [adapters.keyWrapper],
+    envPem: readEnvRootCa(config.MAX_ROOT_CA_PATH),
+  });
+  await maxRootCa.ready();
+  setMaxRootCa(() => maxRootCa.ca());
   log.info("GIFs in chat", { provider: adapters.gifs?.name ?? "off", available: adapters.gifs?.available() ?? false });
   try {
     await checkHumanCheckAtBoot(adapters.humanCheck, log);
@@ -766,6 +778,7 @@ async function boot(
       router: engine.router,
       jevKey: engine.jevKey,
       gifKey: gifKey ?? undefined,
+      maxRootCa,
       githubApp: engine.githubApp,
       speech: engine.speech,
       speechLocal: engine.speechLocal,
@@ -1096,6 +1109,16 @@ function webPushSender(config: Config, db: Database, wrappers: () => KeyWrapper[
 function gifProvider(config: Config, key: () => string | null): GifProvider | null {
   if (!isAgentesCloud(config.PUBLIC_URL)) return createKeyedGifs({ key });
   return config.GIPHY_API_KEY ? createGiphyGifs({ apiKey: config.GIPHY_API_KEY }) : null;
+}
+
+/** `MAX_ROOT_CA_PATH`'s file, read once at boot; null when unset or unreadable (the saved one is used then). */
+function readEnvRootCa(path: string | undefined): string | null {
+  if (!path) return null;
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
 }
 
 /**

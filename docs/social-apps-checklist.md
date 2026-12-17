@@ -17,6 +17,7 @@ Meta's two apps also take two callbacks, which ship with the Threads phase:
 | Service | Register | Review | Cost | Variables |
 | --- | --- | --- | --- | --- |
 | Telegram | nothing | none | free | none |
+| MAX | nothing | none | free | none (`MAX_ROOT_CA_PATH`, see below) |
 | X | console.x.com app | none, except to allow AI replies | pay-per-use credits | `CONNECTOR_X_*` |
 | Threads | Meta app, Threads use case | App Review, business verification | no fee listed | `CONNECTOR_THREADS_*` |
 | Meta Ads | Meta business app, Login for Business | App Review, business verification, access tier | no fee listed | `CONNECTOR_META_ADS_*` |
@@ -28,6 +29,28 @@ Meta's two apps also take two callbacks, which ship with the Threads phase:
 Nothing for the server. Each workspace makes its own bot: @BotFather, `/newbot`, then it pastes the token in Settings ›
 Apps › Telegram. To read and post in a group, it adds the bot there; to post in a channel, it makes the
 bot an admin. Free ([bots](https://core.telegram.org/bots)).
+
+## MAX
+
+Nothing for the server, but one certificate. Each workspace makes its own bot: business.max.ru, Chats bots, a new bot,
+then it pastes the token in Settings > Apps > MAX. To read and post in a group, it adds the bot there; to post in a
+channel, it makes the bot an admin. Free.
+
+`platform-api2.max.ru` is signed by the Russian Trusted Root CA (Минцифры), which no stock Node, Bun or Docker image
+trusts, so every call fails with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` until it is added:
+
+1. Download it: https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt (fingerprint
+   `D2:6D:2D:02:31:B7:C3:9F:…:CA:8E:CF:31`; the site is sometimes reachable only from Russia).
+2. Either paste it in Settings > Apps > MAX's certificate (kept sealed, like the other installation secrets), or put
+   the file on the server and set `MAX_ROOT_CA_PATH=/path/to/russian_trusted_root_ca.pem`.
+3. Docker: copy it in and run `update-ca-certificates`, and keep `MAX_ROOT_CA_PATH` set for Bun, which doesn't read the
+   OS store on its own.
+
+Never set `NODE_TLS_REJECT_UNAUTHORIZED=0` or otherwise turn verification off: the certificate is the fix. Upload hosts
+(`iu.oneme.ru`, `omub.okcdn.ru`) use ordinary CAs and need nothing.
+
+A webhook (new messages as they arrive) needs `PUBLIC_URL` to be https on port 443, which is what MAX accepts; elsewhere
+the bot polls `GET /updates` every 30 seconds.
 
 ## X
 

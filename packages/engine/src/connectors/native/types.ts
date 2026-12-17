@@ -44,6 +44,14 @@ export interface NativeConnection {
   accountId: string | null;
 }
 
+/** A file a connector tool saved into the Drive from bytes it fetched at the vendor. */
+export interface NativeSavedFile {
+  id: string;
+  title: string;
+  /** One sentence on who sees it (`fileReach`). */
+  reach: string;
+}
+
 /** One tool call's means: the connection's fresh secret, the network, the database, the agent's Drive. */
 export interface NativeCall {
   secret: ConnectionSecret;
@@ -53,6 +61,13 @@ export interface NativeCall {
   ctx: ToolContext;
   /** An uploaded Drive file by its id, read as the agent (refused when it may not read it). */
   file(id: string): Promise<NativeFile>;
+  /** Saves bytes the tool fetched at the vendor as an untrusted Drive file of the run. */
+  saveFile?(input: {
+    name: string;
+    bytes: Uint8Array;
+    contentType?: string | null;
+    note?: string | null;
+  }): Promise<NativeSavedFile>;
   /** A link of ours to that file the vendor can fetch for an hour, or null when the internet can't reach this server. */
   mediaLink?(id: string): Promise<string | null>;
 }
@@ -83,13 +98,21 @@ export interface NativeApp {
   clientSecret: string;
 }
 
+/** What a native connector knows of the account behind its key: its `@handle`, the vendor's id and, where the vendor gives them, its display name and picture. */
+export interface NativeAccount {
+  label: string;
+  id: string;
+  name?: string | null;
+  avatarUrl?: string | null;
+}
+
 export interface NativeService {
   tools: Record<string, NativeTool>;
   /**
    * The account a sign-in or a pasted key reaches (`@handle` and the vendor's id), once after it. Null: the key is good
    * as far as can be told without a call, and names no account (Clarity, whose calls are counted).
    */
-  account?(secret: ConnectionSecret, http: typeof fetch): Promise<{ label: string; id: string } | null>;
+  account?(secret: ConnectionSecret, http: typeof fetch): Promise<NativeAccount | null>;
   /** Right after the code: a longer-lived token for the short one (Threads' 60 days). */
   exchange?(token: NativeToken, app: NativeApp, http: typeof fetch): Promise<NativeToken>;
   /** A token renewed by a call of its own rather than OAuth's refresh grant (Threads), `refreshBefore` ms ahead. */

@@ -9,6 +9,7 @@ export const keys = {
   jev: ["jev"] as const,
   /** The installation's GIPHY key (ADR 0091), not a workspace's: it stays when switching organizations. */
   gifKey: ["gif-key"] as const,
+  maxRootCa: ["max-root-ca"] as const,
   speechKey: ["speech-key"] as const,
   speechLocal: ["speech-local"] as const,
   authConfig: ["auth-config"] as const,

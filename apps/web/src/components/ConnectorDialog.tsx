@@ -10,6 +10,7 @@ import {
   useDisconnect,
   useGitHubApp,
   useMoveConnectionToTeam,
+  useRefreshConnectionAccount,
   useRenameConnection,
   useRoutineAction,
   useRoutines,
@@ -66,6 +67,7 @@ import {
   AvatarStack,
   Button,
   Checkbox,
+  Chip,
   Dialog,
   DialogBody,
   DialogFooter,
@@ -96,6 +98,7 @@ import { ConnectorIcon } from "@/components/ConnectorIcon";
 import { useRoutineOffer, useStartRoutine } from "@/components/ConnectRoutine";
 import { FlowTitle } from "@/components/FlowTitle";
 import { LoadingList } from "@/components/Loading";
+import { MaxCertificateCard } from "@/components/MaxCertificateCard";
 import { useOrg } from "@/components/org-context";
 import { KindTag } from "@/components/plugins/plugin-store";
 import { useAgentsAccess } from "@/hooks/useAgentsAccess";
@@ -204,6 +207,16 @@ export function ConnectorDialog({
   const [renaming, setRenaming] = useState(false);
   const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const refreshAccount = useRefreshConnectionAccount(org.id);
+  const refreshed = useRef<string | null>(null);
+  // MAX's bot may have changed its name or picture since it was connected: every opening of its card asks again,
+  // keeping the stored details when MAX doesn't answer.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per opening of this connection's card
+  useEffect(() => {
+    if (item.def?.id !== "max" || refreshed.current === item.id) return;
+    refreshed.current = item.id;
+    refreshAccount.mutate(item.id, { onError: () => {} });
+  }, [item.def?.id, item.id]);
   const { using, total } = useConnectionUsers(item);
   const acts = connectionActs(item, me.user.id, admin);
   const name = itemName(t, item);
@@ -249,7 +262,17 @@ export function ConnectorDialog({
       onOpenChange={(o) => !o && onClose()}
       // Every page keeps the service's art and mark: a page names what it shows, the connection's name under it.
       title={
-        <FlowTitle tile={<ConnectorIcon def={item.def} image={item.image} label={name} size="lg" />}>
+        <FlowTitle
+          tile={
+            <ConnectorIcon
+              def={item.def}
+              image={item.image}
+              label={name}
+              size="lg"
+              avatar={item.def?.id === "max" ? item.accountAvatarUrl : undefined}
+            />
+          }
+        >
           <span className="store-namerow">
             <span>{pageTitle ?? name}</span>
             {main && <KindTag kind="mcp" />}
@@ -316,6 +339,22 @@ export function ConnectorDialog({
         <>
           <DialogBody className="store-dialog__body conn-dialog__body">
             <SettingRows dialog>
+              {item.def?.id === "max" && (
+                <SettingRow
+                  title={item.accountName || name}
+                  sub={[
+                    item.accountLabel ?? item.account,
+                    item.accountId ? t("connectors.max.botId", { id: item.accountId }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  value={
+                    <Chip tone={item.ownerUserId ? "neutral" : "info"}>
+                      {t(item.ownerUserId ? "connectors.max.personalBot" : "connectors.max.teamBot")}
+                    </Chip>
+                  }
+                />
+              )}
               <SettingRow
                 title={t("connectors.who")}
                 value={
@@ -333,6 +372,7 @@ export function ConnectorDialog({
               />
               {routine && acts.change && <RoutineRow app={item.def?.id ?? null} />}
             </SettingRows>
+            {item.def?.id === "max" && <MaxCertificateCard />}
             {item.toolsError && <Alert>{t("toolReview.unreadable", { reason: item.toolsError })}</Alert>}
           </DialogBody>
           {need && mayReconnect && (
@@ -853,7 +893,17 @@ export function ConnectedWho({
       open
       onOpenChange={(o) => !o && end()}
       title={
-        <FlowTitle tile={<ConnectorIcon def={item.def} image={item.image} label={name} size="lg" />}>
+        <FlowTitle
+          tile={
+            <ConnectorIcon
+              def={item.def}
+              image={item.image}
+              label={name}
+              size="lg"
+              avatar={item.def?.id === "max" ? item.accountAvatarUrl : undefined}
+            />
+          }
+        >
           {t("connectFlow.done.title", { name })}
         </FlowTitle>
       }

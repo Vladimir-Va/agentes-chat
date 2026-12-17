@@ -9868,6 +9868,21 @@ export const ptBR = {
       description:
         "Enviar, editar e fixar mensagens e arquivos como o bot. Apagar mensagens, banir pessoas e links de convite pedem aprovação.",
     },
+    max_messages_read: {
+      label: "Ler mensagens",
+      description:
+        "Listar as conversas do bot e ler o que as pessoas escreveram para ele, os comentários e os membros.",
+    },
+    max_messages_write: {
+      label: "Enviar mensagens",
+      description:
+        "Enviar, editar e fixar mensagens, arquivos e botões como o bot, e responder a um botão que alguém apertou. Apagar mensagens pede aprovação.",
+    },
+    max_chats_admin: {
+      label: "Administrar conversas",
+      description:
+        "Remover e bloquear pessoas, mudar o título e a descrição de uma conversa, trocar os administradores e sair. Tudo isso pede aprovação.",
+    },
     x_posts_read: {
       label: "Ler posts",
       description: "Ler os posts e as menções da conta, posts pelo id e posts recentes por busca.",
@@ -10792,6 +10807,7 @@ export const ptBR = {
       "issue.created": "Tarefa criada no agentes",
       "deploy.succeeded": "Deploy concluído",
       "telegram.message": "Mensagem para o bot do Telegram",
+      "max.message": "Mensagem para o bot do MAX",
     },
     when: { event: "Quando: {{event}}" },
     /** A GitHub pull request routine's filters, under its event in the form. */
@@ -16027,6 +16043,21 @@ export const ptBR = {
       reconnect: "Reconectar",
       replaceText: "Substitui o login atual. Quem usa continua igual.",
     },
+    max: {
+      connectTeam: "Conectar bot do time",
+      reconnectTeam: "Reconectar bot do time",
+      addPersonal: "Adicionar bot pessoal",
+      connectPersonal: "Conectar bot pessoal",
+      reconnectPersonal: "Reconectar bot pessoal",
+      teamBot: "Bot do time",
+      personalBot: "Bot pessoal",
+      botId: "ID do bot: {{id}}",
+      infoTitle: "Como o bot MAX funciona",
+      infoText:
+        "Um token de bot do MAX Business permite aos agentes ler seus chats, grupos e canais e enviar mensagens como o bot. Adicione o bot a um grupo para ler e torne-o admin do canal para postar. A API do MAX precisa do certificado do Ministerio da Transformacao Digital da Russia neste servidor.",
+      certNote:
+        "A API do MAX precisa do certificado do Ministerio da Transformacao Digital da Russia neste servidor. Ele pode ser adicionado no cartao do MAX.",
+    },
     can: {
       github: {
         "1": "Ler código, issues e pull requests",
@@ -16205,6 +16236,12 @@ export const ptBR = {
         "1": "Ler o que as pessoas escrevem para o bot",
         "2": "Enviar mensagens e arquivos como o bot",
         ask: "Apagar, banir e links de convite sempre pedem sua aprovação",
+      },
+      max: {
+        "1": "Ler o que as pessoas escrevem para o bot",
+        "2": "Enviar mensagens, arquivos e botões como o bot",
+        "3": "Administrar conversas: pessoas, títulos, administradores",
+        ask: "Apagar, remover pessoas e administradores sempre pedem sua aprovação",
       },
       x: {
         "1": "Ler os posts e as menções da conta",
@@ -16426,6 +16463,7 @@ export const ptBR = {
       reddit: "Posts, comentários e comunidades do Reddit.",
       whatsapp: "Mensagens e modelos do WhatsApp Business.",
       telegram: "Um bot seu do Telegram: suas conversas, grupos e canais.",
+      max: "Um bot seu do MAX: suas conversas, grupos e canais.",
       x: "Posts na sua conta do X: escrever, ler menções e buscar.",
       threads: "Posts e respostas na sua conta do Threads.",
       tiktok: "Seu perfil e vídeos do TikTok, e vídeos enviados aos seus rascunhos.",
@@ -17320,6 +17358,19 @@ export const ptBR = {
       offer_feedback: "Oferecer um relato de problema",
       live_insights: "Ler o painel do Clarity",
       list_chats: "Listar conversas",
+      list_members: "Listar as pessoas de uma conversa",
+      list_admins: "Listar os administradores de uma conversa",
+      get_my_membership: "Ver o papel do bot numa conversa",
+      get_pinned_message: "Ver a mensagem fixada numa conversa",
+      read_comments: "Ler comentários",
+      send_comment: "Comentar",
+      edit_comment: "Editar um comentário",
+      answer_callback: "Responder a um botão",
+      remove_member: "Remover alguém de uma conversa",
+      set_admins: "Definir os administradores de uma conversa",
+      revoke_admin: "Remover um administrador da conversa",
+      set_chat_info: "Mudar as informações de uma conversa",
+      leave_chat: "Sair de uma conversa",
       read_messages: "Ler mensagens",
       get_chat: "Ver conversa",
       send_file: "Enviar arquivo",
@@ -17722,6 +17773,28 @@ export const ptBR = {
       token: "Token do bot",
       steps:
         "No Telegram, abra o @BotFather, envie /newbot, escolha um nome e um usuário que termine em “bot” e cole aqui o token que ele der. Para ler um grupo, adicione o bot a ele. Para postar num canal, torne-o admin lá.",
+    },
+    max: {
+      token: "Token do bot",
+      steps:
+        "Abra business.max.ru, vá em Bots de conversa, crie um bot e abra suas configurações (⋮), então cole aqui o token. Para ler um grupo, adicione o bot a ele. Para postar num canal, torne-o admin lá. Quem roda este servidor pode precisar antes acrescentar o certificado do Ministério da Transformação Digital da Rússia (no conector MAX).",
+      caTitle: "Certificado do Ministério da Transformação Digital da Rússia",
+      caText:
+        "A API do MAX é assinada pela Russian Trusted Root CA, que nenhum servidor confia por padrão. Cole o certificado (o .pem de gu-st.ru) ou aponte `MAX_ROOT_CA_PATH` para ele. Nunca desligue a verificação do certificado no lugar disso.",
+      caHint: "O nome do certificado, como ele é lido",
+      caInvalid: "Esse arquivo não é um certificado PEM.",
+      caEnv:
+        "O certificado do Ministério da Transformação Digital da Rússia está nas configurações deste servidor (MAX_ROOT_CA_PATH).",
+      caPick: "Escolher o arquivo",
+      caPaste: "Ou colar o texto",
+      caDrop: "Ou solte o arquivo aqui",
+      caFetch: "Baixar e configurar",
+      caRefresh: "Baixar de novo",
+      caDownloadFailed: "O endereço do regulador não devolveu um certificado. Escolha o arquivo ou cole o texto.",
+      caHandshakeFailed:
+        "Esse certificado não abre uma conexão com o MAX, então nada foi mudado. Escolha o arquivo ou cole o texto.",
+      caTooLarge: "Esse arquivo tem mais de 64 KB: o certificado tem alguns kilobytes.",
+      caUnreadable: "Não foi possível ler esse arquivo.",
     },
     x: {
       consent:

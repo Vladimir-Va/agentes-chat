@@ -8803,6 +8803,18 @@
       "label": "发送消息",
       "description": "以机器人身份发送、编辑和置顶消息与文件。删除消息、封禁成员和邀请链接需要审批。"
     },
+    "max_messages_read": {
+      "label": "读取消息",
+      "description": "列出机器人的聊天，读取人们发给它的内容、它的评论和成员。"
+    },
+    "max_messages_write": {
+      "label": "发送消息",
+      "description": "以机器人身份发送、编辑和置顶消息、文件和按钮，并回应被按下的按钮。删除消息需要批准。"
+    },
+    "max_chats_admin": {
+      "label": "管理聊天",
+      "description": "移除和屏蔽成员、更改聊天标题和描述、替换管理员并退出聊天。这些操作都需要批准。"
+    },
     "x_posts_read": {
       "label": "读取帖子",
       "description": "读取账号的帖子和提及、按 id 查看帖子，以及搜索最近的帖子。"
@@ -9717,6 +9729,9 @@
       },
       "telegram": {
         "message": "发给 Telegram 机器人的消息"
+      },
+      "max": {
+        "message": "发给 MAX 机器人的消息"
       }
     },
     "when": {
@@ -14476,6 +14491,19 @@
       "reconnect": "重新连接",
       "replaceText": "替换当前的登录，使用者保持不变。"
     },
+    "max": {
+      "connectTeam": "连接团队机器人",
+      "reconnectTeam": "重新连接团队机器人",
+      "addPersonal": "添加个人机器人",
+      "connectPersonal": "连接个人机器人",
+      "reconnectPersonal": "重新连接个人机器人",
+      "teamBot": "团队机器人",
+      "personalBot": "个人机器人",
+      "botId": "机器人 ID：{{id}}",
+      "infoTitle": "MAX 机器人如何工作",
+      "infoText": "来自 MAX Business 的机器人令牌让智能体读取其聊天、群组和频道，并以机器人身份发送消息。将机器人加入群组以读取内容，并将其设为频道管理员以发布内容。MAX 的 API 需要在此服务器上安装俄罗斯数字发展部证书。",
+      "certNote": "MAX 的 API 需要在此服务器上安装俄罗斯数字发展部证书。可在 MAX 卡片中添加。"
+    },
     "can": {
       "github": {
         "1": "读取代码、issue 和 pull request",
@@ -14859,6 +14887,12 @@
         "2": "以机器人身份发送消息和文件",
         "ask": "删除、封禁和邀请链接始终需要你的审批"
       },
+      "max": {
+        "1": "读取人们写给机器人的内容",
+        "2": "以机器人身份发送消息、文件和按钮",
+        "3": "管理聊天：成员、标题、管理员",
+        "ask": "删除、移除成员和更改管理员始终需要你的批准"
+      },
       "x": {
         "1": "读取账号的帖子和提及",
         "2": "附图片或视频发帖",
@@ -15130,6 +15164,7 @@
       "reddit": "Reddit 的帖子、评论和社区。",
       "whatsapp": "WhatsApp Business 消息和模板。",
       "telegram": "你自己的 Telegram 机器人：它的聊天、群组和频道。",
+      "max": "你自己的 MAX 机器人：它的聊天、群组和频道。",
       "x": "你的 X 账号上的帖子：发帖、查看提及和搜索。",
       "threads": "你的 Threads 账号上的帖子和回复。",
       "tiktok": "你的 TikTok 资料和视频，以及发到草稿的视频。",
@@ -16023,6 +16058,19 @@
       "offer_feedback": "提议报告问题",
       "live_insights": "读取 Clarity 仪表板",
       "list_chats": "列出聊天",
+      "list_members": "列出聊天成员",
+      "list_admins": "列出聊天管理员",
+      "get_my_membership": "查看机器人在聊天中的角色",
+      "get_pinned_message": "查看聊天的置顶消息",
+      "read_comments": "读取评论",
+      "send_comment": "发表评论",
+      "edit_comment": "编辑评论",
+      "answer_callback": "回应按钮",
+      "remove_member": "把某人移出聊天",
+      "set_admins": "设置聊天管理员",
+      "revoke_admin": "移除聊天管理员",
+      "set_chat_info": "更改聊天信息",
+      "leave_chat": "退出聊天",
       "read_messages": "读取消息",
       "get_chat": "查看聊天",
       "send_file": "发送文件",
@@ -16389,6 +16437,24 @@
     "telegram": {
       "token": "机器人令牌",
       "steps": "在 Telegram 中打开 @BotFather，发送 /newbot，取一个名字和以“bot”结尾的用户名，然后把它给你的令牌粘贴到这里。要读取群组，把机器人加进去。要在频道发帖，把它设为那里的管理员。"
+    },
+    "max": {
+      "token": "机器人令牌",
+      "steps": "打开 business.max.ru，进入聊天机器人，创建一个机器人并打开它的设置 (⋮)，然后把令牌粘贴到这里。要读取群组，请把机器人加入群组。要在频道发帖，请把它设为管理员。服务器管理员可能需要先添加 俄罗斯数字发展部证书 (在 MAX 连接器内)。",
+      "caTitle": "俄罗斯数字发展部证书",
+      "caText": "MAX 的 API 由 Russian Trusted Root CA 签发，任何服务器默认都不信任它。粘贴该证书 (gu-st.ru 的 .pem) 或用 `MAX_ROOT_CA_PATH` 指向它。不要因此关闭证书校验。",
+      "caHint": "读取到的证书名称",
+      "caInvalid": "该文件不是 PEM 证书。",
+      "caEnv": "俄罗斯数字发展部证书已在该服务器的设置中 (MAX_ROOT_CA_PATH)。",
+      "caPick": "选择文件",
+      "caPaste": "或粘贴文本",
+      "caDrop": "或将文件拖到这里",
+      "caFetch": "下载并设置",
+      "caRefresh": "重新下载",
+      "caDownloadFailed": "监管机构地址没有返回证书。请选择文件或粘贴文本。",
+      "caHandshakeFailed": "该证书无法打开与 MAX 的连接，因此没有任何改动。请选择文件或粘贴文本。",
+      "caTooLarge": "该文件超过 64 KB：证书只有几 KB。",
+      "caUnreadable": "无法读取该文件。"
     },
     "x": {
       "consent": "获得 X 权限的智能体会自行在此账号发帖。删除帖子前会先询问，每个智能体的页面可以限制它能做的事。一个 X 账号同一时间只能在一个工作区使用。"

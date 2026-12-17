@@ -140,6 +140,19 @@ export interface GifKey {
   state: "off" | "ok" | "invalid";
 }
 
+/**
+ * MAX's Russian Trusted Root CA (`/api/app/max-root-ca`, ADR 0281): with it, the MAX connector's calls reach
+ * `platform-api2.max.ru`. Null for everyone but the installation's owner on a self-hosted server.
+ */
+export interface MaxRootCa {
+  /** `env`: `MAX_ROOT_CA_PATH`, read-only here. `settings`: pasted in Settings. Null: none. */
+  source: "env" | "settings" | null;
+  /** The certificate's name (its CN); its bytes are never returned. */
+  hint: string | null;
+  /** `invalid`: a saved certificate this server can't read. */
+  state: "off" | "ok" | "invalid";
+}
+
 /** Who can turn voice into text on this server (ADR 0100). */
 export type SpeechProvider = "assemblyai" | "elevenlabs" | "soniox" | "groq" | "openai" | "local" | "deepinfra";
 
@@ -2957,6 +2970,12 @@ export interface Connection {
   serverUrl: string;
   authType: string;
   accountLabel: string | null;
+  /** The account's own display name at the vendor (a MAX bot's name). Older servers leave it out. */
+  accountName?: string | null;
+  /** Our own address of the account's picture (a MAX bot's avatar), served behind the session. */
+  accountAvatarUrl?: string | null;
+  /** The vendor's id of the account (a MAX bot's user id). */
+  accountId?: string | null;
   tokenExpiresAt: string | null;
   createdAt: string;
   revokedAt: string | null;
@@ -5289,7 +5308,8 @@ export type RoutineEvent =
   | "github.pr_closed"
   | "issue.created"
   | "deploy.succeeded"
-  | "telegram.message";
+  | "telegram.message"
+  | "max.message";
 
 /** Which pull requests and comments fire a GitHub pull request routine (the engine's `GitHubRoutineFilter`). */
 export interface GitHubRoutineFilter {

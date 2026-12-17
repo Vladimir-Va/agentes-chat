@@ -3179,6 +3179,13 @@
       "when": 1797476636520,
       "tag": "0469_agent_share_office",
       "breakpoints": true
+    },
+    {
+      "idx": 470,
+      "version": "7",
+      "when": 1797507938015,
+      "tag": "0470_max-connector",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,8 @@ export const OWN_MARK = /^\/brands\/[a-z0-9-]+\.svg$/;
 export const GITHUB_APP_AUTH = "github_app";
 /** A server's own icon, as the backend keeps and serves it behind the session (never the server's URL). */
 export const SERVER_ICON = /^\/api\/app\/connector-icons\/[0-9a-f-]+\/[0-9a-f-]+\/[0-9a-f]{16}\.(jpg|png|webp)$/;
+/** A native connector account's picture (MAX bot avatar), served by our own route behind the session. */
+export const CONNECTOR_AVATAR = /^\/api\/app\/connector-avatars\/[0-9a-f-]+\/[0-9a-f-]+\/[0-9a-f]{12}$/;
 
 /**
  * One row of "Conectados", whatever the kind: a catalog connection (GitHub
@@ -31,6 +33,14 @@ export interface ConnectedItem {
   image?: string | null;
   /** "acme" (the account) when the name doesn't already say it, or the server's host (never Composio's). */
   account: string | null;
+  /** The account as the vendor names it ("@acme_bot"), always, even when the connection's name includes it. */
+  accountLabel?: string | null;
+  /** The account's own display name at the vendor (a MAX bot's "CABTEK"). */
+  accountName?: string | null;
+  /** The vendor's id of the account (a MAX bot's numeric user id). */
+  accountId?: string | null;
+  /** Our own address of the account's picture (a MAX bot's avatar). */
+  accountAvatarUrl?: string | null;
   /** Connected through Composio (ADR 0107): its page signs in, and no address shows. */
   viaComposio: boolean;
   /**
@@ -81,6 +91,10 @@ export function fromConnection(c: Connection, catalog: ConnectorDef[]): Connecte
     def,
     image: null,
     account: accountNote(c.label, c.accountLabel),
+    accountLabel: c.accountLabel ?? null,
+    accountName: c.accountName ?? null,
+    accountId: c.accountId ?? null,
+    accountAvatarUrl: c.accountAvatarUrl ?? null,
     viaComposio: false,
     viaGithubApp: c.authType === GITHUB_APP_AUTH,
     needsReconnect: c.status === "needs_reconnect",
@@ -107,6 +121,10 @@ export function fromServer(s: CustomServer, catalog: ConnectorDef[]): ConnectedI
     image: s.iconUrl ?? null,
     // Composio's address means nothing to people: only the account, when it is known.
     account: s.accountLabel ? accountNote(s.label, s.accountLabel) : s.via === "composio" ? null : host(s.serverUrl),
+    accountLabel: null,
+    accountName: null,
+    accountId: null,
+    accountAvatarUrl: null,
     viaComposio: s.via === "composio",
     needsReconnect: s.status === "needs_reconnect",
     reconnectAdds: [],

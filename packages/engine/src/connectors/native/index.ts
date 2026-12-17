@@ -1,6 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { and, type Database, eq, gte, isNull, schema, sql } from "@agenteschat/db";
-import { type ArtifactDeps, fileBytesOf } from "../../artifacts";
+import { type ArtifactDeps, createFileArtifact, fileBytesOf, fileReach } from "../../artifacts";
 import { UUID } from "../../authority";
 import { NotFoundError, TooManyError } from "../../errors";
 import { connectorBudgetLeft } from "../../limits";
@@ -20,6 +20,7 @@ import {
 } from "../connections";
 import { exposedToolName } from "../mcp";
 import { auditLabel, personalTool, usableConnections } from "../personal";
+import { ingestMaxUpdates, pollMax, refreshMaxChat } from "./max";
 import { NATIVE_SERVICES } from "./services";
 import { ingestTelegramUpdates, pollTelegram, type TgUpdate } from "./telegram";
 import { type NativeCall, NativeError } from "./types";
@@ -150,6 +151,18 @@ export function createNativeConnectorToolSource(
           if (!deps.artifacts) throw new NativeError("connector.failed", "The Drive isn't available on this server.");
           return fileBytesOf({ ...deps.artifacts, db: ctx.db }, actor, ctx.orgId, id);
         },
+        saveFile: async (input) => {
+          if (!deps.artifacts) throw new NativeError("connector.failed", "The Drive isn't available on this server.");
+          const saved = await createFileArtifact({ ...deps.artifacts, db: ctx.db }, actor, ctx.orgId, {
+            title: input.name,
+            name: input.name,
+            bytes: input.bytes,
+            contentType: input.contentType ?? null,
+            note: input.note ?? null,
+            byProduct: true,
+          });
+          return { id: saved.id, title: saved.title, reach: await fileReach(ctx.db, ctx.orgId, saved.id) };
+        },
         mediaLink: async (id) => {
           await call.file(id);
           return deps.media ? deps.media(ctx.orgId, id) : null;
@@ -271,6 +284,117 @@ export async function pollTelegramBots(deps: ConnectorDeps): Promise<number> {
     }
   }
   return fired;
+}
+
+// ── MAX's updates (ADR 0281) ────────────────────────────────────────────────
+
+/** The messages to the bot fire the routines listening to `max.message`, each once. */
+async function fireMaxRoutines(
+  db: Database,
+  connection: ConnectorConnection,
+  heard: Awaited<ReturnType<typeof ingestMaxUpdates>>,
+) {
+  let fired = 0;
+  for (const m of heard) {
+    fired += await fireRoutineEvent(
+      { db },
+      connection.orgId,
+      "max.message",
+      {
+        summary: `${m.sender ?? "Something"} wrote to ${connection.accountLabel ?? "the bot"} on MAX: ${m.text.slice(0, 200)}`,
+        chat_id: m.chatId,
+        chat: m.chatTitle,
+        from: m.sender,
+        text: m.text,
+        message_id: m.messageId,
+      },
+      { dedupeKey: `max:${connection.id}:${m.dedupeKey}` },
+    );
+  }
+  return fired;
+}
+
+/** Bots on a server the internet doesn't reach (or not on 443): their updates by `GET /updates`, on the worker loop. */
+export async function pollMaxBots(deps: ConnectorDeps): Promise<number> {
+  const bots = await deps.db
+    .select()
+    .from(connectorConnections)
+    .where(
+      and(
+        eq(connectorConnections.connector, "max"),
+        isNull(connectorConnections.revokedAt),
+        eq(connectorConnections.status, "active"),
+      ),
+    );
+  let fired = 0;
+  for (const bot of bots) {
+    const secret = await openConnectionSecret(deps.keyWrappers, bot).catch(() => null);
+    if (!secret?.apiKey || secret.webhookSecret) continue;
+    try {
+      const { heard, marker } = await pollMax(deps.db, bot, secret, deps.http ?? fetch, bot.pollCursor);
+      if (marker !== null && String(marker) !== bot.pollCursor) {
+        await deps.db
+          .update(connectorConnections)
+          .set({ pollCursor: String(marker) })
+          .where(eq(connectorConnections.id, bot.id));
+      }
+      fired += await fireMaxRoutines(deps.db, bot, heard);
+    } catch (error) {
+      if (error instanceof NativeError && error.code === "connector.needs_reconnect") {
+        await markToReconnect(deps.db, bot, error.message);
+      }
+    }
+  }
+  return fired;
+}
+
+/**
+ * `POST /api/webhooks/max/{connectionId}`: an update MAX sends, with the secret `POST /subscriptions` gave it in
+ * `X-Max-Bot-Api-Secret` (compared in constant time). Unknown connection or wrong secret: `NotFoundError`.
+ */
+export async function handleMaxWebhook(
+  deps: Pick<ConnectorDeps, "db" | "keyWrappers" | "http"> & {
+    /** The workspace's webhook budget, checked once the bot is known: false refuses with `TooManyError`. */
+    admit?: (orgId: string) => Promise<boolean>;
+  },
+  connectionId: string,
+  given: string | null,
+  raw: string,
+): Promise<{ fired: number }> {
+  const [connection] = UUID.test(connectionId)
+    ? await deps.db
+        .select()
+        .from(connectorConnections)
+        .where(
+          and(
+            eq(connectorConnections.id, connectionId),
+            eq(connectorConnections.connector, "max"),
+            isNull(connectorConnections.revokedAt),
+          ),
+        )
+    : [];
+  const secret = connection ? await openConnectionSecret(deps.keyWrappers, connection).catch(() => null) : null;
+  const expected = secret?.webhookSecret ?? "";
+  const same =
+    !!given &&
+    expected.length > 0 &&
+    given.length === expected.length &&
+    timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+  if (!connection || !same) throw new NotFoundError("No MAX bot is listening here");
+  if (deps.admit && !(await deps.admit(connection.orgId))) {
+    throw new TooManyError("Too many calls. Try again in a minute.");
+  }
+  const update = JSON.parse(raw) as Parameters<typeof ingestMaxUpdates>[2][number];
+  const heard = await ingestMaxUpdates(deps.db, connection, [update]);
+  // A chat the bot was just added to (or removed from) comes with no title: one GET /chats/{id}, kept on its rows.
+  if (
+    secret &&
+    (update.update_type === "bot_added" || update.update_type === "bot_removed") &&
+    update.chat_id !== undefined
+  ) {
+    await refreshMaxChat(deps.db, connection.id, secret, deps.http ?? fetch, String(update.chat_id));
+  }
+  return { fired: await fireMaxRoutines(deps.db, connection, heard) };
 }
 
 // ── Meta's callbacks (ADR 0170 §8) ──────────────────────────────────────────

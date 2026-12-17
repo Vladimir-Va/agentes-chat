@@ -7,6 +7,7 @@ import {
   ForbiddenSignatureError,
   HOOK_LIMIT_PER_IP,
   handleComposioWebhook,
+  handleMaxWebhook,
   handleMetaCallback,
   handleTelegramWebhook,
   handleWebhook,
@@ -139,6 +140,38 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
         { ...webhookDeps, admit: admitWorkspace },
         connectionId,
         c.req.header("x-telegram-bot-api-secret-token") ?? null,
+        raw,
+      );
+      await admitted.good();
+      if (result.fired > 0) deps.wakeWorkers?.();
+      return c.json({ ok: true }, 200);
+    } catch (error) {
+      if (error instanceof NotFoundError) return c.json({ error: "not found" }, 404);
+      await admitted.good();
+      if (error instanceof TooManyError) {
+        c.header("retry-after", "60");
+        return c.json({ error: "rate limited" }, 429);
+      }
+      if (error instanceof SyntaxError) return c.json({ error: "invalid body" }, 400);
+      throw error;
+    }
+  });
+  // A workspace's MAX bot (ADR 0281): an update MAX sends, checked by the secret `POST /subscriptions` gave it.
+  api.post("/webhooks/max/:connectionId", async (c) => {
+    const ip = requestLimitIp(c.req.raw.headers, deps.config.TRUSTED_PROXIES);
+    const connectionId = c.req.param("connectionId");
+    const admitted = await admitHook(deps.adapters.rateLimiter, "max", ip, connectionId);
+    if (!admitted) {
+      c.header("retry-after", "60");
+      return c.json({ error: "rate limited" }, 429);
+    }
+    const raw = await readWebhookText(c.req.raw, 1_000_000);
+    if (raw === null) return c.json({ error: "too large" }, 413);
+    try {
+      const result = await handleMaxWebhook(
+        { ...webhookDeps, admit: admitWorkspace },
+        connectionId,
+        c.req.header("x-max-bot-api-secret") ?? null,
         raw,
       );
       await admitted.good();

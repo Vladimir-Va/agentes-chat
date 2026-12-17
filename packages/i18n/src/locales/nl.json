@@ -9152,6 +9152,18 @@
       "label": "Berichten sturen",
       "description": "Berichten en bestanden als de bot sturen, bewerken en vastzetten. Berichten verwijderen, mensen verbannen en uitnodigingslinks vragen om goedkeuring."
     },
+    "max_messages_read": {
+      "label": "Berichten lezen",
+      "description": "De chats van de bot tonen en lezen wat mensen hem schrijven, plus zijn reacties en leden."
+    },
+    "max_messages_write": {
+      "label": "Berichten sturen",
+      "description": "Stuur, bewerk en pin berichten, bestanden en knoppen als de bot, en beantwoord een ingedrukte knop. Berichten verwijderen vraagt goedkeuring."
+    },
+    "max_chats_admin": {
+      "label": "Chats beheren",
+      "description": "Mensen verwijderen en blokkeren, de titel en beschrijving van een chat wijzigen, de beheerders vervangen en vertrekken. Elk daarvan vraagt goedkeuring."
+    },
     "x_posts_read": {
       "label": "Posts lezen",
       "description": "De posts en vermeldingen van het account lezen, posts op id en recente posts via zoeken."
@@ -10082,6 +10094,9 @@
       },
       "telegram": {
         "message": "Bericht aan de Telegram-bot"
+      },
+      "max": {
+        "message": "Bericht aan de MAX-bot"
       }
     },
     "when": {
@@ -15074,6 +15089,19 @@
       "reconnect": "Opnieuw koppelen",
       "replaceText": "Vervangt de huidige login. Wie het gebruikt, blijft hetzelfde."
     },
+    "max": {
+      "connectTeam": "Teambot verbinden",
+      "reconnectTeam": "Teambot opnieuw verbinden",
+      "addPersonal": "Persoonlijke bot toevoegen",
+      "connectPersonal": "Persoonlijke bot verbinden",
+      "reconnectPersonal": "Persoonlijke bot opnieuw verbinden",
+      "teamBot": "Teambot",
+      "personalBot": "Persoonlijke bot",
+      "botId": "Bot-ID: {{id}}",
+      "infoTitle": "Hoe de MAX-bot werkt",
+      "infoText": "Met een bottoken uit MAX Business kunnen agents zijn chats, groepen en kanalen lezen en berichten als de bot versturen. Voeg de bot toe aan een groep om die te lezen en maak hem kanaalbeheerder om te posten. De API van MAX heeft het certificaat van het Russische ministerie voor digitale ontwikkeling op deze server nodig.",
+      "certNote": "De API van MAX heeft het certificaat van het Russische ministerie voor digitale ontwikkeling op deze server nodig. Het kan worden toegevoegd in de MAX-kaart."
+    },
     "can": {
       "github": {
         "1": "Code, issues en pull requests lezen",
@@ -15457,6 +15485,12 @@
         "2": "Berichten en bestanden als de bot sturen",
         "ask": "Verwijderen, verbannen en uitnodigingslinks vragen altijd om je goedkeuring"
       },
+      "max": {
+        "1": "Lezen wat mensen de bot schrijven",
+        "2": "Berichten, bestanden en knoppen sturen als de bot",
+        "3": "Chats beheren: mensen, titels, beheerders",
+        "ask": "Verwijderen, mensen wegsturen en beheerders wijzigen vragen altijd jouw goedkeuring"
+      },
       "x": {
         "1": "Posts en vermeldingen van het account lezen",
         "2": "Posten met afbeeldingen of een video",
@@ -15732,6 +15766,7 @@
       "reddit": "Posts, reacties en community's op Reddit.",
       "whatsapp": "Berichten en sjablonen van WhatsApp Business.",
       "telegram": "Een eigen Telegram-bot: zijn chats, groepen en kanalen.",
+      "max": "Een eigen MAX-bot: zijn chats, groepen en kanalen.",
       "x": "Posts op je X-account: schrijven, vermeldingen lezen en zoeken.",
       "threads": "Posts en reacties op je Threads-account.",
       "tiktok": "Je TikTok-profiel en video's, en video's naar je concepten.",
@@ -16625,6 +16660,19 @@
       "offer_feedback": "Aanbieden om een probleem te melden",
       "live_insights": "Clarity-dashboard lezen",
       "list_chats": "Chats tonen",
+      "list_members": "Mensen in een chat tonen",
+      "list_admins": "De beheerders van een chat tonen",
+      "get_my_membership": "De rol van de bot in een chat zien",
+      "get_pinned_message": "Het vastgezette bericht van een chat zien",
+      "read_comments": "Reacties lezen",
+      "send_comment": "Reageren",
+      "edit_comment": "Een reactie bewerken",
+      "answer_callback": "Op een knop antwoorden",
+      "remove_member": "Iemand uit een chat verwijderen",
+      "set_admins": "De beheerders van een chat instellen",
+      "revoke_admin": "Een chatbeheerder verwijderen",
+      "set_chat_info": "De informatie van een chat wijzigen",
+      "leave_chat": "Een chat verlaten",
       "read_messages": "Berichten lezen",
       "get_chat": "Chat bekijken",
       "send_file": "Bestand sturen",
@@ -17013,6 +17061,24 @@
     "telegram": {
       "token": "Bottoken",
       "steps": "Open in Telegram @BotFather, stuur /newbot, kies een naam en een gebruikersnaam die op “bot” eindigt en plak hier de token die je krijgt. Om een groep te lezen, voeg je de bot toe. Om in een kanaal te posten, maak je hem daar admin."
+    },
+    "max": {
+      "token": "Bot-token",
+      "steps": "Open business.max.ru, ga naar Chatbots, maak een bot en open zijn instellingen (⋮), plak dan zijn token hier. Om een groep te lezen, voeg de bot toe. Om in een kanaal te plaatsen, maak hem beheerder. Wie deze server beheert moet misschien eerst het certificaat van het Russische Ministerie van Digitale Ontwikkeling toevoegen (in de MAX-connector).",
+      "caTitle": "Certificaat van het Russische Ministerie van Digitale Ontwikkeling",
+      "caText": "De API van MAX is ondertekend door de Russian Trusted Root CA, die geen enkele server standaard vertrouwt. Plak het certificaat (de .pem van gu-st.ru) of wijs `MAX_ROOT_CA_PATH` ernaar. Zet nooit de certificaatcontrole uit in plaats daarvan.",
+      "caHint": "De naam van het certificaat, zoals gelezen",
+      "caInvalid": "Dat bestand is geen PEM-certificaat.",
+      "caEnv": "Het certificaat van het Russische Ministerie van Digitale Ontwikkeling staat in de instellingen van deze server (MAX_ROOT_CA_PATH).",
+      "caPick": "Bestand kiezen",
+      "caPaste": "Of plak de tekst",
+      "caDrop": "Of sleep het bestand hierheen",
+      "caFetch": "Downloaden en instellen",
+      "caRefresh": "Opnieuw downloaden",
+      "caDownloadFailed": "Het adres van de toezichthouder gaf geen certificaat. Kies het bestand of plak de tekst.",
+      "caHandshakeFailed": "Dat certificaat opent geen verbinding met MAX, dus er is niets gewijzigd. Kies het bestand of plak de tekst.",
+      "caTooLarge": "Dat bestand is groter dan 64 KB: het certificaat is een paar kilobyte.",
+      "caUnreadable": "Dat bestand kon niet worden gelezen."
     },
     "x": {
       "consent": "Agents met toegang tot X posten zelf op dit account. Een post verwijderen vraagt eerst, en de pagina van elke agent beperkt wat hij mag. Een X-account werkt in één workspace tegelijk."
